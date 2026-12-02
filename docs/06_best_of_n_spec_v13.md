@@ -7,7 +7,7 @@
 <aside>
 🧭
 
-本规范定义如何在 `multi_agent_framework_v13`（反代 Notion AI，无 function call / 无采样参数）之上，落地**验证驱动的 best-of-N（并行采样 + 执行验证选择）**。核心判断：框架的选择器、隔离、并发、回滚四件套已就绪，best-of-N 是**低架构风险的增量**；唯一硬约束是候选多样性（反代无 temperature），需用异构模型 + prompt 分叉显式制造。
+本规范定义如何在 `multi_agent_framework_v13`（无原生 function call / 无采样参数控制的纯文本接口）之上，落地**验证驱动的 best-of-N（并行采样 + 执行验证选择）**。核心判断：框架的选择器、隔离、并发、回滚四件套已就绪，best-of-N 是**低架构风险的增量**；唯一硬约束是候选多样性（接口不响应 temperature 参数），需用异构模型 + prompt 分叉显式制造。
 
 </aside>
 
@@ -17,10 +17,10 @@ best-of-N 的收益不在“多采样”，而在**接近-oracle 的选择器**�
 
 $\text{accuracy} \le \Pr[\text{正确解在 N 个候选中}] \times \Pr[\text{选择器能挑出它}]$
 
-- 反代**被剥夺 function call，但能廉价多次调用** —— 这份预算花在“并行采样 + 执行验证选择”上收益最高（S* / T1）。
+- 受限网关**不提供 function call，但支持一定配额内的并发调用** —— 这份预算花在“并行采样 + 执行验证选择”上收益最高（S* / T1）。
 - v13 已有**确定性分层测试闸门（L0–L3）**，等于选择器现成，是把“无 FC”劣势反转为优势的最直接手段。
 
-**结论：能“顺畅”加，不能“零工程量完美”加。** 障碍来自反代无温度（候选易同质化），而非框架本身。
+**结论：能“顺畅”加，不能“零工程量完美”加。** 障碍来自网关不响应温度参数（候选易同质化），而非框架本身。
 
 ---
 
@@ -35,7 +35,7 @@ $\text{accuracy} \le \Pr[\text{正确解在 N 个候选中}] \times \Pr[\text{�
 
 ### 1.2 非目标
 
-- 不改反代协议、不尝试发送 temperature/top_p（上游不解析）。
+- 不改网关协议、不尝试发送 temperature/top_p（上游不解析）。
 - 不对每个任务无脑开 N（成本不可控）。
 - 不用模型自述“测试通过”当裁判（判据污染，沿用本地执行唯一权威原则）。
 
@@ -47,7 +47,7 @@ $\text{accuracy} \le \Pr[\text{正确解在 N 个候选中}] \times \Pr[\text{�
 | --- | --- | --- |
 | 接近-oracle 选择器 | `quality_gates.py::run_layered_gates` → `GateResult`（`regressed_nodeids` / `contract_failures` / `passed_nodeids` / `exit_code`） | 直接作为候选排序信号 |
 | 候选隔离 | `_run_task` 中 `T.create_shadow_workspace`  • `base_hashes`  • `T.merge_shadow_workspace`  • `_shadow_merge_lock` | “每任务一 shadow” 扩为 “每候选一 shadow” |
-| 廉价并发 | `n2a_client.py::_AdaptiveLimiter`（信号量=账号数，AIMD）+ 反代跨账号分发 | N 候选并发调用摊到不同账号 |
+| 廉价并发 | `n2a_client.py::_AdaptiveLimiter`（信号量=账号数，AIMD）+ 网关跨账号池分发 | N 候选并发调用摊到不同账号 |
 | 确定性取舍/回滚 | `changeset.py` 快照/回滚；shadow 只 merge 赢家、丢弃输家（共享 `base_hashes`，无冲突） | 赢家 merge，输家 `shadow_workspace_discarded` |
 | 并行编排先例 | `ab_compare.py`（多 arm 并行 + 子进程隔离）/ `stress_runner.py` | fan-out 层设计参考 |
 
@@ -58,9 +58,9 @@ $\text{accuracy} \le \Pr[\text{正确解在 N 个候选中}] \times \Pr[\text{�
 
 ## 3. 唯一硬约束：候选多样性
 
-反代不发采样参数，同模型同 prompt 的 N 次调用可能近乎一致 → coverage 不涨 → best-of-N 退化为“N 倍配额买同一答案”。因此**多样性必须显式工程化**：
+纯文本接口不响应采样参数，同模型同 prompt 的 N 次调用可能近乎一致 → coverage 不涨 → best-of-N 退化为“N 倍配额买同一答案”。因此**多样性必须显式工程化**：
 
-1. **异构模型池（最有效）**：N 个候选分别用不同模型（`opus-4.8 / opus-4.7 / sonnet-5 / gpt-5.x / deepseek / glm …`）。异构模型解法分布差异 ≫ 同模型重采样。模型清单以工作区《Notion 模型信息》目录为准。
+1. **异构模型池（最有效）**：N 个候选分别用不同模型（`opus-4.8 / opus-4.7 / sonnet-5 / gpt-5.x / deepseek / glm …`）。异构模型解法分布差异 ≫ 同模型重采样。具体可用模型以实际端点配置为准。
 2. **prompt 变体**：同任务给 2–3 套 skeleton / 实现顺序 / 契约措辞侧重。
 3. **repair 路径分叉**：候选 A 走 P2 changeset 局部补丁，候选 B 走整文件重写（复用 `N2A_CHANGESET` 开关）。
 
@@ -325,5 +325,5 @@ python3 tests_smoke/test_golden_path_e2e.py   # 回归：行为不变
 
 ## 12. 一句话总纲
 
-> best-of-N 的杠杆不在“多采样”，而在**用真实执行结果当接近-oracle 的选择器**。v13 的分层闸门（选择器）、shadow（隔离）、账号池（并发）、changeset（回滚）四件套已就绪 —— 把 `_run_task` 从“1 shadow”扩成“N shadow + 闸门选赢家”即可。距离“完美”只差两点：**异构模型/prompt 显式造多样性**（补反代无温度），与**打平时造区分性测试的 tie-breaker**（补 S* 短板）。
+> best-of-N 的杠杆不在“多采样”，而在**用真实执行结果当接近-oracle 的选择器**。v13 的分层闸门（选择器）、shadow（隔离）、账号池（并发）、changeset（回滚）四件套已就绪 —— 把 `_run_task` 从“1 shadow”扩成“N shadow + 闸门选赢家”即可。距离“完美”只差两点：**异构模型/prompt 显式造多样性**（弥补接口不响应温度参数的限制），与**打平时造区分性测试的 tie-breaker**（补 S* 短板）。
 >

@@ -3,7 +3,7 @@
 <aside>
 🛠️
 
-**文档定位**：本文不是另起一套架构，而是对 [工业级多 Agent 编码框架 · 第二阶段独立施工规范（含 Codegen）](%E5%B7%A5%E4%B8%9A%E7%BA%A7%E5%A4%9A%20Agent%20%E7%BC%96%E7%A0%81%E6%A1%86%E6%9E%B6%20%C2%B7%20%E7%AC%AC%E4%BA%8C%E9%98%B6%E6%AE%B5%E7%8B%AC%E7%AB%8B%E6%96%BD%E5%B7%A5%E8%A7%84%E8%8C%83%EF%BC%88%E5%90%AB%20Codegen%EF%BC%89%20110d03e80cc883e7b4458194d08e8da2.md) 的**修订补丁**。目标是把它从“终局能力蓝图”收成“可证伪、可停损、可增量落地”的施工路线，并补齐与基线 [工业级多 Agent 编码框架升级指南 · 面向 LLM coder](../%E5%B7%A5%E4%B8%9A%E7%BA%A7%E5%A4%9A%20Agent%20%E7%BC%96%E7%A0%81%E6%A1%86%E6%9E%B6%E5%8D%87%E7%BA%A7%E6%8C%87%E5%8D%97%20%C2%B7%20%E9%9D%A2%E5%90%91%20LLM%20coder%2050ad03e80cc883a48c568189f08a929c.md) 未裁决的冲突。
+**文档定位**：本文不是另起一套架构，而是对 [多 Agent 编码框架 · 第二阶段独立施工规范（含 Codegen）](%E5%B7%A5%E4%B8%9A%E7%BA%A7%E5%A4%9A%20Agent%20%E7%BC%96%E7%A0%81%E6%A1%86%E6%9E%B6%20%C2%B7%20%E7%AC%AC%E4%BA%8C%E9%98%B6%E6%AE%B5%E7%8B%AC%E7%AB%8B%E6%96%BD%E5%B7%A5%E8%A7%84%E8%8C%83%EF%BC%88%E5%90%AB%20Codegen%EF%BC%89%20110d03e80cc883e7b4458194d08e8da2.md) 的**修订补丁**。目标是把它从“终局能力蓝图”收成“可证伪、可停损、可增量落地”的施工路线，并补齐与基线 [多 Agent 编码框架升级指南 · 面向 LLM coder](../%E5%B7%A5%E4%B8%9A%E7%BA%A7%E5%A4%9A%20Agent%20%E7%BC%96%E7%A0%81%E6%A1%86%E6%9E%B6%E5%8D%87%E7%BA%A7%E6%8C%87%E5%8D%97%20%C2%B7%20%E9%9D%A2%E5%90%91%20LLM%20coder%2050ad03e80cc883a48c568189f08a929c.md) 未裁决的冲突。
 
 </aside>
 
@@ -537,7 +537,7 @@ Phase 0 测量与实验A/B/C
 
 ## 10. 建议的立即动作（人工/LLM 都行）
 
-1. 将本文作为 [工业级多 Agent 编码框架 · 第二阶段独立施工规范（含 Codegen）](%E5%B7%A5%E4%B8%9A%E7%BA%A7%E5%A4%9A%20Agent%20%E7%BC%96%E7%A0%81%E6%A1%86%E6%9E%B6%20%C2%B7%20%E7%AC%AC%E4%BA%8C%E9%98%B6%E6%AE%B5%E7%8B%AC%E7%AB%8B%E6%96%BD%E5%B7%A5%E8%A7%84%E8%8C%83%EF%BC%88%E5%90%AB%20Codegen%EF%BC%89%20110d03e80cc883e7b4458194d08e8da2.md) 的修订控制页。
+1. 将本文作为 [多 Agent 编码框架 · 第二阶段独立施工规范（含 Codegen）](%E5%B7%A5%E4%B8%9A%E7%BA%A7%E5%A4%9A%20Agent%20%E7%BC%96%E7%A0%81%E6%A1%86%E6%9E%B6%20%C2%B7%20%E7%AC%AC%E4%BA%8C%E9%98%B6%E6%AE%B5%E7%8B%AC%E7%AB%8B%E6%96%BD%E5%B7%A5%E8%A7%84%E8%8C%83%EF%BC%88%E5%90%AB%20Codegen%EF%BC%89%20110d03e80cc883e7b4458194d08e8da2.md) 的修订控制页。
 2. 先改文档2的三处正文，不先写代码：
     - 开篇加入 §硬裁决
     - §21 实施顺序整章替换为本文 Phase 0–6

@@ -1,9 +1,9 @@
-# 工业级多 Agent 编码框架升级指南 · 面向 LLM coder
+# 多 Agent 编码框架控制面升级指南 · 面向 LLM coder
 
 <aside>
 🏗️
 
-**本页用途**：给 LLM coder 作为工业级施工指南，把当前 `two_agent_framework_optimized_v16` 从「1k 行项目可用的输出协议优化器」升级为「可稳定推进 1w～数万行代码项目的工程控制系统」。本指南综合了原施工蓝图、方案评价和对 v16 代码框架的再分析。
+**本页用途**：给 LLM coder 作为工程控制面施工指南，把当前 `two_agent_framework_optimized_v16` 从「1k 行项目可用的输出协议优化器」升级为「可稳定推进 1w～数万行代码项目的工程控制系统」。本指南综合了原施工蓝图、方案评价和对 v16 代码框架的再分析。
 
 </aside>
 
@@ -106,9 +106,9 @@ if step >= 1:
 
 ---
 
-## 1. 工业级项目应该怎么做
+## 1. 可控多 Agent 编码项目应该怎么做
 
-工业级软件工程不会依赖「一次 prompt 恰好包含所有上下文」。它依赖的是：
+严格的软件工程控制面不会依赖「一次 prompt 恰好包含所有上下文」。它依赖的是：
 
 ```
 需求分层
@@ -298,7 +298,7 @@ FILE: src/x.py
 
 当前 v16 已能防止语法错误覆盖文件，但语法正确的逻辑错误仍会污染共享 workspace。
 
-工业级做法：
+工程化做法：
 
 ```
 task start
@@ -1736,7 +1736,7 @@ unknown
 如果把本页压缩成 coder 施工指令，就是：
 
 ```
-你要把 v16 从 prompt retry 框架升级成工业级 LLM 编码控制系统。
+你要把 v16 从 prompt retry 框架升级成确定性 LLM 编码控制系统。
 
 优先级如下：
 
@@ -1805,6 +1805,6 @@ P6:
 > **1k 行靠输出协议；1w～数万行靠工程控制。**
 > 
 
-[工业级多 Agent 编码框架 · 第二阶段独立施工规范（含 Codegen）](%E5%B7%A5%E4%B8%9A%E7%BA%A7%E5%A4%9A%20Agent%20%E7%BC%96%E7%A0%81%E6%A1%86%E6%9E%B6%E5%8D%87%E7%BA%A7%E6%8C%87%E5%8D%97%20%C2%B7%20%E9%9D%A2%E5%90%91%20LLM%20coder/%E5%B7%A5%E4%B8%9A%E7%BA%A7%E5%A4%9A%20Agent%20%E7%BC%96%E7%A0%81%E6%A1%86%E6%9E%B6%20%C2%B7%20%E7%AC%AC%E4%BA%8C%E9%98%B6%E6%AE%B5%E7%8B%AC%E7%AB%8B%E6%96%BD%E5%B7%A5%E8%A7%84%E8%8C%83%EF%BC%88%E5%90%AB%20Codegen%EF%BC%89%20110d03e80cc883e7b4458194d08e8da2.md)
+[多 Agent 编码框架 · 第二阶段独立施工规范（含 Codegen）](%E5%B7%A5%E4%B8%9A%E7%BA%A7%E5%A4%9A%20Agent%20%E7%BC%96%E7%A0%81%E6%A1%86%E6%9E%B6%E5%8D%87%E7%BA%A7%E6%8C%87%E5%8D%97%20%C2%B7%20%E9%9D%A2%E5%90%91%20LLM%20coder/%E5%B7%A5%E4%B8%9A%E7%BA%A7%E5%A4%9A%20Agent%20%E7%BC%96%E7%A0%81%E6%A1%86%E6%9E%B6%20%C2%B7%20%E7%AC%AC%E4%BA%8C%E9%98%B6%E6%AE%B5%E7%8B%AC%E7%AB%8B%E6%96%BD%E5%B7%A5%E8%A7%84%E8%8C%83%EF%BC%88%E5%90%AB%20Codegen%EF%BC%89%20110d03e80cc883e7b4458194d08e8da2.md)
 
 [第二阶段增量施工方案 · 优化建议（修订补丁）](%E5%B7%A5%E4%B8%9A%E7%BA%A7%E5%A4%9A%20Agent%20%E7%BC%96%E7%A0%81%E6%A1%86%E6%9E%B6%E5%8D%87%E7%BA%A7%E6%8C%87%E5%8D%97%20%C2%B7%20%E9%9D%A2%E5%90%91%20LLM%20coder/%E7%AC%AC%E4%BA%8C%E9%98%B6%E6%AE%B5%E5%A2%9E%E9%87%8F%E6%96%BD%E5%B7%A5%E6%96%B9%E6%A1%88%20%C2%B7%20%E4%BC%98%E5%8C%96%E5%BB%BA%E8%AE%AE%EF%BC%88%E4%BF%AE%E8%AE%A2%E8%A1%A5%E4%B8%81%EF%BC%89%202e2d03e80cc882f1a32501ed60af8925.md)

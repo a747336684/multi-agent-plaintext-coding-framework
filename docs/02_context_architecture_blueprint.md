@@ -4,7 +4,7 @@
 
 **唯一优化目标**：任务执行成功率最大化。token 成本与响应速度均为次要，取舍一律偏向成功率。
 
-**上游约束（不可假设改变）**：LLM 经网页版反代暴露为 OpenAI 兼容 API，**无 function call、无 temperature、system 约束弱**。所有工具能力靠「JSON/FILE 动作协议 + orchestrator 真执行」实现。</callout>
+**上游约束（不可假设改变）**：LLM 经受限纯文本网关暴露为 OpenAI 兼容 API，**无 function call、无 temperature、system 约束弱**。所有工具能力靠「JSON/FILE 动作协议 + orchestrator 真执行」实现。</callout>
 
 ## 0. 核心诊断（为什么要改）
 
@@ -353,7 +353,7 @@ def _build_coder_messages(self, task, step, observation):
 
 | 风险 | 兜底 |
 | --- | --- |
-| Broker 本身经同一反代，会格式崩/幻觉 | 输出 schema 极简（id 列表）；候选集封闭（不能发明 id）；失败退回全量 pack |
+| Broker 本身走同一受限纯文本网关，可能格式崩/幻觉 | 输出 schema 极简（id 列表）；候选集封闭（不能发明 id）；失败退回全量 pack |
 | 加了 Broker 却仍保留大任务/松散契约 | 「垃圾候选进→垃圾 pack 出」；必须同时落地小文件 + 冻结接口，Broker 才生效 |
 | 单文件协议增加往返、拖慢 | 可接受（速度次要）；往返是系统最可靠的部分（限流/重试已很硬） |
 | 新字段破坏旧 project.json 续跑 | `Task`/`ProjectState` 反序列化对新字段用缺省值容错 |
