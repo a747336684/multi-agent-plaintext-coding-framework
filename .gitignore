@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Runtime workspaces, logs & shadow dirs
+project_ws/
+stress_runs/
+ab_runs/
+ab_compare_*/
+.debug/
+.n2a_shadow/
+*.jsonl
+!tests_smoke/*.jsonl
+
+# Archives & local secrets
+*.zip
+.env
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db
