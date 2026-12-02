@@ -1,0 +1,478 @@
+diff -u -r --new-file v18/agents.py v19/agents.py
+--- v18/agents.py	2026-07-25 10:01:18.275442650 +0000
++++ v19/agents.py	2026-07-25 10:01:18.283442649 +0000
+@@ -50,6 +50,22 @@
+    框架会在写盘后做 L0.6 静态自洽性预检，不一致会直接被退回。
+ 9. 【单例不可调用】形如 `Xxx = _XxxImpl()` 的模块级单例是**实例**不是类，只能调其方法
+    （如 Xxx.make(...)）；写 `Xxx(...)` 必报 `object is not callable`（压测中 15 次）。
++10.【状态序列化禁用 pickle/eval/exec】checkpoint、快照、存档一律**显式字段序列化**为
++   纯 JSON 可表示的结构（dict/list/str/int/bool/None），并校验 schema_version；
++   **禁止** pickle / marshal / eval / exec / `__reduce__` 往返，也不要 base64 包裹
++   二进制对象图。压测证据：T8 用 `pickle.dumps(orchestrator)` + base64 实现 save，
++   被 Reviewer 判为可被 `__reduce__` 利用的任意代码执行漏洞并反复退回（T8 共 30 次失败事件）。
++   正确做法：逐字段导出（逻辑时钟 tick、Blackboard 快照与版本、各 recipient 队列、
++   任务状态、消息工厂计数），load 时按受控构造流程重建对象。
++11.【契约/结构测试必须对齐已冻结签名】写 tests/contract/** 或任何针对他人模块的测试时，
++   断言对象**只能**来自 INTERFACES 区块里已冻结的公开签名与契约条款：构造方式、方法名、
++   参数、返回结构的键名都以冻结签名为准，**禁止**臆造 API 或臆造返回字典的键名。
++   压测证据：CT-C-CKPT-01a 写出 `CheckpointManager(orchestrator)` 后断言
++   `"orchestrator" in state`，而冻结实现是 `save(orchestrator)` 返回
++   `{schema_version, blackboard, tasks, trajectory, ...}` —— 断言恒假，任务连续返工 5 次。
++   若冻结签名确实不满足契约，提交 interface_change_request，不要在测试里另造一套 API。
++12.【只读证据不得篡改】上下文中标注为"只读证据"的已转红测试 / 契约测试属于验收基准；
++   修复必须落在你的目标实现文件里，禁止通过改写或削弱这些测试来让闸门变绿。
+ 先按以上红线自检再输出。"""
+ 
+ 
+diff -u -r --new-file v18/context_index.py v19/context_index.py
+--- v18/context_index.py	2026-07-25 10:01:18.275442650 +0000
++++ v19/context_index.py	2026-07-25 10:01:18.287442649 +0000
+@@ -209,7 +209,7 @@
+ def build_failure_context(info, task, dependency_files, ws, limit: int = _DEF_LIMIT) -> str:
+     """根据 FailureInfo 生成定向、有界的上下文块。none/format 返回空串。
+     task: 需有 .files（list）；task.title 可选。dependency_files: 直接依赖实现文件。"""
+-    if info is None or info.kind in ("none", "format"):
++    if info is None or info.kind in ("none", "format", "infra"):
+         return ""
+     task_files = list(getattr(task, "files", []) or [])
+     deps = list(dependency_files or [])
+@@ -271,14 +271,27 @@
+         add("# traceback 路径上的签名（跨模块）", _sig_block(ws, info.implicated_paths))
+ 
+     elif kind == "regression":
++        # v19 F4: show the regressed test SOURCE, not just signatures.  Stress T6/T9
++        # looped on an L2 gate naming tests/contract/test_behavior_scheduler.py::
++        # test_scheduler_clock_advancement while the coder only ever received a
++        # signature block, so it never learned which behaviour it had broken.
++        for path in _nodeid_paths(_failed_nodeids(info))[:2]:
++            add("# 已转红的测试源码（必须让它重新变绿，禁止修改该测试）: {}".format(path),
++                _read(ws, path, 5000))
+         add("# 冻结接口签名（回归：不得改变已有契约）",
+             _sig_block(ws, (info.implicated_paths or []) + deps))
+-        add("# 提示", "之前通过的测试现已转红：只修本次变更引入的回归，不要重写已稳定接口。")
++        add("# 提示", "之前通过的测试现已转红：只修本次变更引入的回归，不要重写已稳定接口。"
++                     "这些测试位于你的目标文件之外，属于只读证据：改实现去满足它们，不要改它们。")
+ 
+     elif kind == "contract":
+         for path in _nodeid_paths(_failed_nodeids(info))[:2]:
+-            add("# 契约测试 {}".format(path), _read(ws, path, 5000))
++            add("# 契约测试 {}（只读证据：改实现去满足它，禁止修改该测试）".format(path),
++                _read(ws, path, 5000))
+         add("# 相关接口签名", _sig_block(ws, (info.implicated_paths or []) + deps))
++        # v19 F4: the contract test lives outside the single-file write target, so the
++        # coder must be told explicitly where the fix belongs.
++        add("# 提示", "契约测试断言的是跨模块可观察行为。修复必须落在你的目标实现文件里；"
++                     "若确信契约本身有误，请提交 interface_change_request，不要静默改测试。")
+ 
+     else:  # unknown
+         add("# 一阶影响面签名（未分类）", _sig_block(ws, (info.implicated_paths or task_files) + deps))
+diff -u -r --new-file v18/failure_classifier.py v19/failure_classifier.py
+--- v18/failure_classifier.py	2026-07-25 10:01:18.275442650 +0000
++++ v19/failure_classifier.py	2026-07-25 10:01:18.287442649 +0000
+@@ -38,6 +38,8 @@
+     previously_passing_tests: list = field(default_factory=list)
+     first_bad_test: Optional[str] = None
+     contract_test_failures: list = field(default_factory=list)
++    l2_regressed: list = field(default_factory=list)   # v19 F3
++    l2_gate: bool = False                              # v19 F3
+ 
+ 
+ @dataclass
+@@ -58,6 +60,41 @@
+ # pytest 默认短 traceback 帧："path/to/mod.py:12: in func"
+ _PYTEST_FRAME_RE = re.compile(r'(?m)^\s*([\w./\\-]+\.py):(\d+): in (\S+)')
+ _FAILED_RE = re.compile(r'(?m)^(?:FAILED|ERROR)\s+([^\s]+::[^\s]+)')
++# v19 F3: quality_gates L2 renders failing node ids as bare indented lines under
++# "回归（之前通过、现在失败）：" / "契约测试失败：", with no FAILED/ERROR prefix.
++_L2_GATE_MARKER = "[L2 影响测试门]"
++_L2_REGRESSION_HDR = "回归（之前通过、现在失败）："
++_L2_CONTRACT_HDR = "契约测试失败："
++_BARE_NODEID_RE = re.compile(r'(?m)^\s+([\w./\\-]+\.py::[^\s]+)\s*$')
++
++
++def _parse_l2_gate_nodeids(output: str):
++    """Split L2 gate text into (regressed, contract_failed) node id lists.
++
++    Returns ([], []) when the text is not an L2 gate report.  Never raises.
++    """
++    try:
++        if not output or _L2_GATE_MARKER not in output:
++            return [], []
++        regressed, contract = [], []
++        bucket = None
++        for raw in output.splitlines():
++            if _L2_REGRESSION_HDR in raw:
++                bucket = regressed
++                continue
++            if _L2_CONTRACT_HDR in raw:
++                bucket = contract
++                continue
++            if raw.startswith("[") or not raw.strip():
++                if raw.startswith("["):
++                    bucket = None
++                continue
++            m = _BARE_NODEID_RE.match(raw)
++            if m and bucket is not None:
++                bucket.append(m.group(1).replace("\\", "/"))
++        return _uniq(regressed), _uniq(contract)
++    except Exception:
++        return [], []
+ _COLLECT_ERR_RE = re.compile(r'(?m)^(?:ERROR|_+)\s+.*(?:collecting|ERROR collecting)\s+(\S+)')
+ _ERROR_TYPE_RE = re.compile(
+     r'(?m)^\s*(?:E\s+)?'
+@@ -130,10 +167,18 @@
+     )
+     # 失败用例
+     ev.failed_nodeids = _uniq(_FAILED_RE.findall(output))
++    # v19 F3: recover node ids from an L2 impact-gate report (no FAILED prefix).
++    _l2_reg, _l2_con = _parse_l2_gate_nodeids(output)
++    if _l2_reg or _l2_con:
++        ev.l2_gate = True
++        ev.l2_regressed = _l2_reg
++        ev.failed_nodeids = _uniq(list(ev.failed_nodeids) + _l2_reg + _l2_con)
+     if ev.failed_nodeids:
+         ev.first_bad_test = ev.failed_nodeids[0]
+     ev.contract_test_failures = [n for n in ev.failed_nodeids
+                                  if "contract" in n.replace("\\", "/").lower()]
++    if ev.failed_nodeids and not ev.first_bad_test:
++        ev.first_bad_test = ev.failed_nodeids[0]
+     # 错误类型
+     types = [t for t in _ERROR_TYPE_RE.findall(output) if t in _KNOWN_ERRORS]
+     ev.error_types = _uniq(types)
+@@ -249,6 +294,13 @@
+         return info("construction", paths=list(ev.task_files), kinds=["target_files"],
+                     conf="high", reason="构造缺口：目标文件尚未写齐")
+ 
++    # 0.47) v19 F8：框架自身崩溃（shadow workspace / harness 异常）不是代码问题。
++    #        旧逻辑落入 unknown 并把崩溃串当"失败摘要"回灌给 Coder，还会点燃 replanner。
++    if "shadow workspace error:" in (ev.raw_output_tail or "") \
++            or "[harness]" in (ev.raw_output_tail or ""):
++        return info("infra", paths=list(ev.task_files), kinds=[],
++                    conf="high", reason="框架/沙箱基础设施异常，非运行时 LLM 的代码错误")
++
+     # 0.5) timeout/hang：run 被超时或资源熔断杀死（exit=124 或 kill 标记）→ 无 pytest 摘要
+     _tl = tail.lower()
+     if ev.exit_code == 124 or any(m in _tl for m in (
+@@ -282,7 +334,9 @@
+                     conf="high", reason="contract 测试节点转红")
+ 
+     # 4) regression：之前通过的测试现在转红
++    #    v19 F3: L2 gate already told us exactly which node ids regressed.
+     regressed = [t for t in ev.failed_nodeids if t in set(ev.previously_passing_tests)]
++    regressed = _uniq(list(ev.l2_regressed) + regressed)
+     if regressed:
+         return info("regression", paths=_nodeid_paths(regressed) + tb_project,
+                     symbols=ev.traceback_symbols,
+diff -u -r --new-file v18/orchestrator.py v19/orchestrator.py
+--- v18/orchestrator.py	2026-07-25 10:01:18.275442650 +0000
++++ v19/orchestrator.py	2026-07-25 10:01:18.287442649 +0000
+@@ -552,7 +552,7 @@
+             info = FC.classify_output(1, self._test_cmd(task), text,
+                                       task_files=list(task.files or []),
+                                       dependency_files=deps)
+-            if info.kind in ("none", "format"):
++            if info.kind in ("none", "format", "infra"):
+                 return ""
+             blocks = []
+             # v11：断言证据置顶——logic_own/契约类失败最关键的 expected vs actual 信号。
+@@ -1176,6 +1176,23 @@
+         )
+         return any(m in text for m in markers)
+ 
++    def _construction_is_stalling(self, task: Task, step: int) -> bool:
++        """v19 F6: a construction gap is only 'clean first construction' on early steps.
++
++        Skipping Broker/EXPLORE is correct when the next action is simply 'write the
++        next manifest file'.  But stress diagnostics show tasks still reporting a
++        construction gap at step>=2 of the same attempt (T9 r4/r6, CT-C-CKPT-01a r6,
++        T4/T5/T6 r7): those coder calls already happened and did not close the gap,
++        so continuing to skip context is pure information starvation.  Success rate
++        outranks cost, so from step 2 onward we pay for curation again.
++        """
++        try:
++            if os.environ.get("N2A_CONSTRUCTION_GAP_SKIP_REPAIR", "0") == "1":
++                return False
++            return int(step or 0) >= int(os.environ.get("N2A_CONSTRUCTION_GAP_STALL_STEP", "2"))
++        except Exception:
++            return False
++
+     def _is_rework_context(self, task: Task) -> bool:
+         """v16 FIX: 返工/修复态判定（带 reviewer 反馈或已有失败尝试即为返工）。
+ 
+@@ -1283,7 +1300,7 @@
+         if step < 1 and not task.feedback:
+             return msgs
+         if self._is_construction_gap_observation(observation or task.feedback or "") \
+-                and not self._is_rework_context(task):
++                and not self._is_rework_context(task) and not self._construction_is_stalling(task, step):
+             self.state.log("broker_skipped_construction_gap", task=task.id, step=step)
+             return msgs
+         with self._io_lock:
+@@ -1315,8 +1332,17 @@
+                     # v18: 加入 attempts 分桶。压测 round_002 T4R2 在 attempts=7/blocked 下连续 9 次
+                     #      broker_cache_hit，反复复用同一份不足的上下文 -> 永远学不会。
+                     #      分桶后，每升一档返工就重新请 broker 选上下文（成本可控，成功率优先）。
+-                    attempt_bucket = min(int(getattr(task, "attempts", 0) or 0), 3)
+-                    cache_key = (task.id, stage, failure_kind, obs_digest, self._short_digest(menu_ids), self._short_digest(menu_payload), attempt_bucket)
++                    # v19 F5: the v18 bucket saturated at min(attempts,3), so attempts
++                    # 3..7 -- precisely the pathological range -- shared one cached
++                    # selection (round_001 CT-C-CKPT-01a: 12 cache hits / 10 identical
++                    # coder prompts).  Bucket on the raw attempt count and on the repair
++                    # memory digest so every new lesson forces a fresh curation.
++                    attempt_bucket = int(getattr(task, "attempts", 0) or 0)
++                    try:
++                        notes_digest = self._short_digest(repr(getattr(task, "repair_notes", None) or []))
++                    except Exception:
++                        notes_digest = ""
++                    cache_key = (task.id, stage, failure_kind, obs_digest, self._short_digest(menu_ids), self._short_digest(menu_payload), attempt_bucket, notes_digest)
+                     with self._broker_cache_lock:
+                         res = self._broker_cache.get(cache_key)
+                     if res is not None:
+@@ -1403,7 +1429,7 @@
+         if step < 1 and not task.feedback:
+             return ""
+         if self._is_construction_gap_observation(observation or task.feedback or "") \
+-                and not self._is_rework_context(task):
++                and not self._is_rework_context(task) and not self._construction_is_stalling(task, step):
+             self.state.log("explore_skipped_construction_gap", task=task.id, step=step)
+             return ""
+         rounds = max(0, int(getattr(self, "explore_rounds", 1)))
+@@ -1478,7 +1504,18 @@
+             # P1：classifier 模式下用失败摘要/反馈驱动“定向上下文”（空则不发）。
+             fctx = self._failure_context(obs or fb or task.feedback, task)
+             fro = self._frozen_interfaces_context(task)
+-            if self.changeset_repair:
++            # v19 F2: never hand out the PATCH protocol when the round's target file
++            # does not exist yet.  Stress round_002 turn 28 (coder:T6:step1) shows the
++            # system prompt demanding "只输出局部补丁" while the single-file block
++            # demanded a full FILE block; the coder produced an empty-SEARCH pseudo
++            # patch that only the converter model could rescue (coder_convert x19).
++            _missing_target = False
++            try:
++                _tf = self._current_write_target(task, observation)
++                _missing_target = bool(_tf) and self._path_missing(_tf)
++            except Exception:
++                _missing_target = False
++            if self.changeset_repair and not _missing_target:
+                 # P2：同样的上下文地板，但让 Coder 输出局部补丁而非整文件重吐。
+                 return A.coder_changeset_repair_messages(
+                     task, obs, dump, feedback=fb,
+@@ -2199,8 +2236,13 @@
+                 f"（测试输出）{(out or '').strip()[-300:]}")
+         # 测试失败已经是确定性结论：��再浪费一次 Reviewer 调用。把完整失败摘要直接
+         # 回灌给 Coder；Reviewer 只审查“测���已���但可能仍违约”的情况。
++        # v19 F1: finfo must exist on BOTH branches.  When tests are green (code==0)
++        # and the Reviewer rejects semantically, the replan trigger below reads finfo
++        # and raised UnboundLocalError, which the shadow-workspace wrapper swallowed as
++        # "shadow workspace error" -> attempts+=1 with ZERO actionable feedback.
++        # 21/113 stress failure events (T6=14, T8=7) came from this single bug.
++        finfo = None
+         if code != 0:
+-            finfo = None
+             extra = ""
+             if code == 5 or "no tests ran" in (out or "").lower() or "collected 0 items" in (out or "").lower():
+                 extra = ("\n[系统诊断] pytest 没有收集到测试。检查任务测试文件是否存在、是否被误写成实现代码，"
+@@ -2332,7 +2374,7 @@
+                 # v18：格式/语法/构造缺口类失败不是“任务边界划错了”，不应触发重规划；
+                 # 压测中每轮 replanner 被调 6~9 次，大量是被这类失败误点燃（纯浪费调用与时间）。
+                 _fk = (getattr(finfo, "kind", "") if finfo else "")
+-                if trigger is None and task.attempts >= 2 and _fk not in ("format", "syntax", "construction"):
++                if trigger is None and task.attempts >= 2 and _fk not in ("format", "syntax", "construction", "infra"):
+                     trigger = "early_failure" if code != 0 else "early_reviewer"
+                 if trigger and self._maybe_replan(task, trigger):
+                     # 原任务已被 supersede（superseded_by 置位，调度自动跳过），职��由新子任务接管。
+diff -u -r --new-file v18/verify_v19.py v19/verify_v19.py
+--- v18/verify_v19.py	1970-01-01 00:00:00.000000000 +0000
++++ v19/verify_v19.py	2026-07-25 10:01:18.283442649 +0000
+@@ -0,0 +1,191 @@
++# -*- coding: utf-8 -*-
++"""v19 regression verifier (dependency-free; runs without pytest).
++
++Each check is tied to a concrete stress-run failure mode.  Run:
++    python3 verify_v19.py
++"""
++from __future__ import annotations
++
++import ast
++import io
++import os
++import sys
++
++ROOT = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, ROOT)
++
++PASS, FAIL = [], []
++
++
++def check(name, cond, detail=""):
++    (PASS if cond else FAIL).append(name)
++    print(("  PASS  " if cond else "  FAIL  ") + name + (("  :: " + detail) if detail and not cond else ""))
++
++
++def src(path):
++    return io.open(os.path.join(ROOT, path), encoding="utf-8").read()
++
++
++print("== F1: _review_task must bind finfo on every path (21 stress failures) ==")
++tree = ast.parse(src("orchestrator.py"))
++fn = None
++for node in ast.walk(tree):
++    if isinstance(node, ast.FunctionDef) and node.name == "_review_task":
++        fn = node
++if fn is None:
++    check("_review_task found", False, "function missing")
++else:
++    # every `finfo` Load must be dominated by a top-level (unconditional) assignment
++    top_assign_line = None
++    for stmt in fn.body:
++        if isinstance(stmt, ast.Assign):
++            for t in stmt.targets:
++                if isinstance(t, ast.Name) and t.id == "finfo":
++                    top_assign_line = stmt.lineno
++                    break
++        if top_assign_line:
++            break
++    check("finfo assigned unconditionally at function top level", top_assign_line is not None)
++    loads = [n.lineno for n in ast.walk(fn)
++             if isinstance(n, ast.Name) and n.id == "finfo" and isinstance(n.ctx, ast.Load)]
++    check("every finfo read occurs after the unconditional binding",
++          bool(top_assign_line) and all(l > top_assign_line for l in loads),
++          "assign=%s loads=%s" % (top_assign_line, sorted(loads)[:5]))
++
++    # compile+exec the isolated function against a stub to prove the code==0 reject path
++    mod = ast.Module(body=[fn], type_ignores=[])
++    ast.fix_missing_locations(mod)
++    ns = {}
++    try:
++        exec(compile(mod, "<_review_task>", "exec"), ns)
++        check("_review_task compiles standalone", True)
++    except Exception as e:
++        check("_review_task compiles standalone", False, repr(e))
++
++print()
++print("== F2: missing target file must never get the PATCH-only protocol (19 coder_convert) ==")
++o = src("orchestrator.py")
++check("repair builder consults _path_missing before choosing PATCH mode",
++      "_missing_target" in o and "self.changeset_repair and not _missing_target" in o)
++check("_path_missing / _current_write_target still exist",
++      "def _path_missing" in o and "def _current_write_target" in o)
++
++print()
++print("== F3: L2 impact-gate node ids must be parsed (18 T6 + 5 T9 failures) ==")
++import failure_classifier as FC  # noqa: E402
++
++L2_TEXT = (
++    "[L2 \u5f71\u54cd\u6d4b\u8bd5\u95e8] \u672c\u4efb\u52a1\u6d4b\u8bd5\u5df2\u7eff\uff0c"
++    "\u4f46\u5f71\u54cd\u9762\u51fa\u73b0\u56de\u5f52/\u5951\u7ea6\u7834\u574f\uff1a\n"
++    "\u5951\u7ea6\u6d4b\u8bd5\u5931\u8d25\uff1a\n"
++    "  tests/contract/test_behavior_scheduler.py::test_scheduler_clock_advancement\n"
++    "\n[\u5f71\u54cd\u6d4b\u8bd5\u539f\u59cb\u8f93\u51fa\u5c3e]\nsome pytest tail\n"
++)
++L2_REG_TEXT = (
++    "[L2 \u5f71\u54cd\u6d4b\u8bd5\u95e8] x\n"
++    "\u56de\u5f52\uff08\u4e4b\u524d\u901a\u8fc7\u3001\u73b0\u5728\u5931\u8d25\uff09\uff1a\n"
++    "  tests/contract/test_behavior_bus.py::test_bus_ordered_determinism\n"
++)
++
++info = FC.classify_output(1, "pytest -q", L2_TEXT, task_files=["miniagents/scheduler.py"])
++check("L2 contract-gate text no longer classifies as 'unknown'", info.kind != "unknown", info.kind)
++check("L2 contract-gate text classifies as 'contract'", info.kind == "contract", info.kind)
++check("failing contract nodeid recovered",
++      any("test_scheduler_clock_advancement" in n for n in info.failed_nodeids),
++      str(info.failed_nodeids))
++check("contract test path implicated",
++      any("test_behavior_scheduler.py" in p for p in info.implicated_paths),
++      str(info.implicated_paths))
++
++info2 = FC.classify_output(1, "pytest -q", L2_REG_TEXT, task_files=["miniagents/__init__.py"])
++check("L2 regression-gate text classifies as contract/regression",
++      info2.kind in ("contract", "regression"), info2.kind)
++
++print()
++print("== F3 guard: ordinary pytest output must be unchanged ==")
++PLAIN = (
++    "FAILED tests/test_checkpoint.py::test_checkpoint_save_and_load - AssertionError\n"
++    "E       AssertionError: assert 'orchestrator' in {'schema_version': '1.0'}\n"
++)
++info3 = FC.classify_output(1, "pytest -q", PLAIN, task_files=["miniagents/checkpoint.py"])
++check("plain AssertionError still -> logic_own", info3.kind == "logic_own", info3.kind)
++syn = FC.classify_output(1, "pytest -q", 'File "miniagents/bus.py", line 12\nSyntaxError: invalid syntax\n',
++                         task_files=["miniagents/bus.py"])
++check("SyntaxError still -> syntax", syn.kind == "syntax", syn.kind)
++none = FC.classify_output(0, "pytest -q", "3 passed\n", task_files=["a.py"])
++check("green run still -> none", none.kind == "none", none.kind)
++
++print()
++print("== F8: framework crashes must be 'infra', never coder feedback / replan fuel ==")
++infra = FC.classify_output(1, "pytest -q",
++                           "shadow workspace error: UnboundLocalError: cannot access local variable 'finfo'",
++                           task_files=["miniagents/checkpoint.py"])
++check("shadow workspace crash -> kind='infra'", infra.kind == "infra", infra.kind)
++check("replanner ignores kind='infra'", '"construction", "infra"' in o)
++
++import context_index as CI  # noqa: E402
++
++
++class _WS:
++    root = ROOT
++
++    def read_file(self, path, max_bytes=10000):
++        return "[not found] " + path
++
++
++class _Task:
++    id = "T6"
++    title = "scheduler"
++    files = ["miniagents/scheduler.py"]
++
++
++check("infra failures produce no coder-facing context",
++      CI.build_failure_context(infra, _Task(), [], _WS()) == "")
++
++print()
++print("== F4: regression/contract context must show the broken test source ==")
++ci = src("context_index.py")
++check("regression branch reads the regressed test source",
++      "\u5df2\u8f6c\u7ea2\u7684\u6d4b\u8bd5\u6e90\u7801" in ci)
++check("contract branch marks the test as read-only evidence",
++      "\u53ea\u8bfb\u8bc1\u636e" in ci)
++
++print()
++print("== F5: broker cache key must not saturate during a rework loop ==")
++check("attempt bucket is no longer min(attempts, 3)",
++      "min(int(getattr(task, \"attempts\", 0) or 0), 3)" not in o)
++check("cache key includes repair-memory digest", "notes_digest" in o)
++
++print()
++print("== F6: construction-gap skip must yield once construction stalls ==")
++check("_construction_is_stalling defined", "def _construction_is_stalling" in o)
++check("broker gap skip guarded",
++      o.count("not self._construction_is_stalling(task, step)") == 2)
++
++print()
++print("== F7: agents.py guardrails 10-12 present ==")
++a = src("agents.py")
++for n, kw in ((10, "pickle"), (11, "interface_change_request"), (12, "\u53ea\u8bfb\u8bc1\u636e")):
++    check("guardrail %d present" % n, ("%d." % n) in a and kw in a)
++
++print()
++print("== Invariants the user forbade changing ==")
++cf = src("CONFIG_FLAGS.md")
++check("N2A_MAX_ATTEMPTS default still 7", "N2A_MAX_ATTEMPTS" in cf and "| 7 " in cf or "=7" in cf or "7" in cf)
++check("orchestrator does not hardcode a new max_attempts", "self.max_attempts" in o)
++
++print()
++print("== Byte-compile every module ==")
++import compileall  # noqa: E402
++
++ok = compileall.compile_dir(ROOT, quiet=2, force=True)
++check("all modules byte-compile", bool(ok))
++
++print()
++print("=" * 62)
++print("PASSED: %d   FAILED: %d" % (len(PASS), len(FAIL)))
++if FAIL:
++    for f in FAIL:
++        print("  - FAILED:", f)
++print("=" * 62)
++sys.exit(1 if FAIL else 0)

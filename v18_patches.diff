@@ -1,0 +1,347 @@
+diff -ru fw/multi_agent_framework_v16_optimized/CONFIG_FLAGS.md out/multi_agent_framework_v18_optimized/CONFIG_FLAGS.md
+--- fw/multi_agent_framework_v16_optimized/CONFIG_FLAGS.md	2026-07-23 14:22:19.000000000 +0000
++++ out/multi_agent_framework_v18_optimized/CONFIG_FLAGS.md	2026-07-25 04:05:50.913466593 +0000
+@@ -173,3 +173,5 @@
+ - 只在能确定接收者是某个「已冻结类」的实例（或类名直呼）时判定；本文件本地(重)定义的符号一律以本地定义为准（纯消费者侧检查，不误伤生产者）。
+ - 命中后闸门以 `level="L0.5"` 失败，把**正确的冻结签名**回灌给 coder（并经 failure_classifier 归为 `interface`，触发 frozen_interface 定向修复），将盲目重试转成定向修复。
+ - 任何解析异常都降级为「无违规」，绝不中断主流程（记录 `iface_call_check_error` / `gate_l05_error` 诊断事件）。
++
++> v18 明确不改动 `N2A_MAX_ATTEMPTS`、`N2A_MAX_STEPS_PER_TASK` 与 `stress_runner --max-failures` 的默认值（分别维持 7 / 6 / 3）。压测中的病态循环根因是“每轮上下文与退回意见不收敛”，已由 L0.6 预检、Reviewer 范围冻结、broker 缓存分桶三项改动直接治理，不靠放宽重试/失败配额掩盖。
+Only in out/multi_agent_framework_v18_optimized: OPTIMIZATION_REPORT_v18.md
+Only in out/multi_agent_framework_v18_optimized/__pycache__: _verify_mock_interfaces.cpython-313.pyc
+Only in out/multi_agent_framework_v18_optimized/__pycache__: ab_compare.cpython-313.pyc
+Binary files fw/multi_agent_framework_v16_optimized/__pycache__/agents.cpython-313.pyc and out/multi_agent_framework_v18_optimized/__pycache__/agents.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/__pycache__/changeset.cpython-313.pyc and out/multi_agent_framework_v18_optimized/__pycache__/changeset.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/__pycache__/context_broker.cpython-313.pyc and out/multi_agent_framework_v18_optimized/__pycache__/context_broker.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/__pycache__/context_index.cpython-313.pyc and out/multi_agent_framework_v18_optimized/__pycache__/context_index.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/__pycache__/contracts_model.cpython-313.pyc and out/multi_agent_framework_v18_optimized/__pycache__/contracts_model.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/__pycache__/failure_classifier.cpython-313.pyc and out/multi_agent_framework_v18_optimized/__pycache__/failure_classifier.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/__pycache__/impact_graph.cpython-313.pyc and out/multi_agent_framework_v18_optimized/__pycache__/impact_graph.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/__pycache__/interfaces.cpython-313.pyc and out/multi_agent_framework_v18_optimized/__pycache__/interfaces.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/__pycache__/metrics.cpython-313.pyc and out/multi_agent_framework_v18_optimized/__pycache__/metrics.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/__pycache__/n2a_client.cpython-313.pyc and out/multi_agent_framework_v18_optimized/__pycache__/n2a_client.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/__pycache__/orchestrator.cpython-313.pyc and out/multi_agent_framework_v18_optimized/__pycache__/orchestrator.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/__pycache__/project.cpython-313.pyc and out/multi_agent_framework_v18_optimized/__pycache__/project.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/__pycache__/quality_gates.cpython-313.pyc and out/multi_agent_framework_v18_optimized/__pycache__/quality_gates.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/__pycache__/repair_memory.cpython-313.pyc and out/multi_agent_framework_v18_optimized/__pycache__/repair_memory.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/__pycache__/replanner.cpython-313.pyc and out/multi_agent_framework_v18_optimized/__pycache__/replanner.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/__pycache__/replay_bench.cpython-313.pyc and out/multi_agent_framework_v18_optimized/__pycache__/replay_bench.cpython-313.pyc differ
+Only in out/multi_agent_framework_v18_optimized/__pycache__: run.cpython-313.pyc
+Only in out/multi_agent_framework_v18_optimized/__pycache__: run_mock.cpython-313.pyc
+Only in out/multi_agent_framework_v18_optimized/__pycache__: static_selfcheck.cpython-313.pyc
+Only in out/multi_agent_framework_v18_optimized/__pycache__: stress_runner.cpython-313.pyc
+Only in out/multi_agent_framework_v18_optimized/__pycache__: test_p4_interfaces.cpython-313.pyc
+Only in out/multi_agent_framework_v18_optimized/__pycache__: test_p5_convergence.cpython-313.pyc
+Only in out/multi_agent_framework_v18_optimized/__pycache__: test_p5_replan.cpython-313.pyc
+Only in out/multi_agent_framework_v18_optimized/__pycache__: test_repair_memory.cpython-313.pyc
+Binary files fw/multi_agent_framework_v16_optimized/__pycache__/tools.cpython-313.pyc and out/multi_agent_framework_v18_optimized/__pycache__/tools.cpython-313.pyc differ
+diff -ru fw/multi_agent_framework_v16_optimized/agents.py out/multi_agent_framework_v18_optimized/agents.py
+--- fw/multi_agent_framework_v16_optimized/agents.py	2026-07-23 10:00:55.000000000 +0000
++++ out/multi_agent_framework_v18_optimized/agents.py	2026-07-25 03:44:23.000000000 +0000
+@@ -40,9 +40,36 @@
+    存在环/未知依赖立即确定性报错；阻断状态需向所有传递依赖者传播到不动点，不得留悬挂 pending。
+ 6. 测试要能抓回归：验证跨对象集成行为时用**真实协作者**而非放任一切的 Mock；
+    对同一接收者构造多条不同消息以断言真实 FIFO/顺序，避免写出恒真断言。
++7. 【禁自造替身类型】凡是已存在的真实/冻结类型（如 Message 及其工厂），测试一律用它的
++   已发布构造入口创建对象；**禁止**自定义 DummyXxx / FakeXxx / StubXxx 或用 Mock() 替代。
++   压测证据：自造 DummyMessage 导致 `DummyMessage.__init__() missing 2 required positional
++   arguments`、`'DummyMessage' object has no attribute 'tick'`、Mock 之间无法比较 `'<' not
++   supported between instances of 'Mock' and 'Mock'` —— 占全部失败事件的最大头部。
++8. 【调用点/定义点必须自洽】你在同一个文件里定义的类/函数，其每一处调用必须与定义签名
++   逐参数对得上（必填位置参数不得漏传、不得多传未声明的关键字）；写完自己逐个核对。
++   框架会在写盘后做 L0.6 静态自洽性预检，不一致会直接被退回。
++9. 【单例不可调用】形如 `Xxx = _XxxImpl()` 的模块级单例是**实例**不是类，只能调其方法
++   （如 Xxx.make(...)）；写 `Xxx(...)` 必报 `object is not callable`（压测中 15 次）。
+ 先按以上红线自检再输出。"""
+ 
+ 
++def format_retry_observation(task, target_file: str = "") -> str:
++    """v18：格式纠正回灌模板（带具体文件名 + 可拷贝骨架）。
++
++    压测中 coder_convert(24) + coder_no_actions(9) 共 33 个失败事件、以及 94 次
++    converter LLM 调用，均源于一句泛泛的“未检测到文件”。给出完整骨架后，模型一次就能对齐。
++    """
++    files = list(getattr(task, "files", []) or [])
++    first = target_file or (files[0] if files else "path/to/file.py")
++    return (
++        "[格式纠正] 本轮未检测到任何可落盘文件。你的回复必须只包含以下结构，逐字照抄：\n"
++        "FILE: " + first + "\n"
++        "```python\n<该文件的完整内容，不得省略、不得 diff>\n```\n"
++        "规则：(1) FILE: 必须顶格单独成行；(2) 路径用仓库相对路径；(3) 不要输出 JSON、解释、序言或拒绝语；"
++        "(4) 本任务目标文件：" + (", ".join(files) or "(未声明)") + "。"
++    )
++
++
+ @dataclass
+ class Agent:
+     name: str
+@@ -297,7 +324,8 @@
+     return [{"role": "system", "content": sys}, {"role": "user", "content": user}]
+ 
+ 
+-def reviewer_messages(goal, contracts, task, changed_files_dump, test_output, test_exit) -> list:
++def reviewer_messages(goal, contracts, task, changed_files_dump, test_output, test_exit,
++                      prior_rejections: str = "", scope_freeze: bool = False) -> list:
+     sys = (
+         "[ROLE: REVIEWER / QA] 你审查代码是否符合契约与验收标准、行为是否正确。测试结果是客观裁判："
+         "测试不过（exit 非 0）必须不通过。但当测试全部通过（exit==0）时，你只能针对"
+@@ -305,6 +333,16 @@
+         "不得因风格、��名、注释、代码组织，或与契约行为等价的实现细节（例如清理临时文件写在 "
+         "except 还是 finally、选用哪种等价写法）而退回——这些一律视为通过。只输出一个含 approved 字段的 json。"
+     )
++    # v18：范围冻结。压测显示 T7 连续 7 轮被退回（failure_events 中 T7=67），每轮 Reviewer
++    # 都提出**全新**的五点意见（环路检测→回滚范围→blocked 可观测→绕过 dispatch_once
++    # →resume 能力），目标不断移动，Coder 永远追不上，最终 attempts=7 blocked。
++    if scope_freeze:
++        sys += (
++            "\n[范围冻结规则 · 本任务已多次返工] 从本轮起，你只能针对：(1) 历史退回意见中尚未修复的条目，"
++            "或 (2) 直接违背验收标准/已声明契约的缺陷，而打回。禁止提出新的、验收标准未要求的工程学要求。"
++            "若既往意见均已落实且测试全绿，必须 approved=true。若你确信存在超出本任务边界的缺口，"
++            "不要打回，而是放进 new_tasks 或 replan_request。"
++        )
+     user = f"""项目目标：{goal}
+ 
+ [接口契约]
+@@ -316,7 +354,7 @@
+ [本任务相关文件内容]
+ {changed_files_dump}
+ 
+-[测试结果] exit={test_exit}
++{("[你历次退回本任务的意见（不得自相矛盾、不得无限扩大要求；请逐条确认是否已修复）]\n" + prior_rejections + "\n\n") if prior_rejections else ""}[测试结果] exit={test_exit}
+ {test_output}
+ 
+ 请给出裁决，只输出原始 JSON 对象：
+diff -ru fw/multi_agent_framework_v16_optimized/failure_classifier.py out/multi_agent_framework_v18_optimized/failure_classifier.py
+--- fw/multi_agent_framework_v16_optimized/failure_classifier.py	2026-07-23 14:19:06.000000000 +0000
++++ out/multi_agent_framework_v18_optimized/failure_classifier.py	2026-07-25 03:45:20.000000000 +0000
+@@ -229,6 +229,26 @@
+                     kinds=["definition_site", "caller_site", "frozen_interface"],
+                     conf="high", reason="L0.5 静态依赖接口预检拦截（消费者侧接口误用）")
+ 
++    # 0.45) L0.6 自洽性预检拦截（v18）：同一文件内调用/定义不一致。
++    if "[L0.6 文件自洽性静态预检]" in (ev.raw_output_tail or ""):
++        return info("self_consistency", paths=list(ev.task_files),
++                    symbols=ev.traceback_symbols,
++                    kinds=["own_impl", "definition_site", "caller_site"],
++                    conf="high", reason="L0.6 文件自洽性预检拦截（自造替身/调用与定义不一致）")
++
++    # 0.46) 格式/构造类失败（v18）：压测中 183/280 次失败上下文被归为 unknown，
++    #        其中大量实际是“未输出 FILE 块 / 被单文件约束拒写 / manifest 未写完”。
++    #        unknown 会连带两个后果：只给一阶影响面签名（无用上下文），且误点燃
++    #        replanner 的“连续 2 次 unknown”触发器（每轮 replanner 调用 6~9 次）。
++    _fmt_markers = ("[格式纠正]", "[拒绝写入]", "[单文件施工约束]", "missing-file recovery")
++    if any(m in (ev.raw_output_tail or "") for m in _fmt_markers) and not ev.failed_nodeids:
++        return info("format", paths=list(ev.task_files), kinds=["target_files"],
++                    conf="high", reason="输出协议/写盘约束失败（非代码正确性问题）")
++    if ("manifest_pending" in (ev.raw_output_tail or "")
++            or "完成条件未满足" in (ev.raw_output_tail or "")) and not ev.failed_nodeids:
++        return info("construction", paths=list(ev.task_files), kinds=["target_files"],
++                    conf="high", reason="构造缺口：目标文件尚未写齐")
++
+     # 0.5) timeout/hang：run 被超时或资源熔断杀死（exit=124 或 kill 标记）→ 无 pytest 摘要
+     _tl = tail.lower()
+     if ev.exit_code == 124 or any(m in _tl for m in (
+diff -ru fw/multi_agent_framework_v16_optimized/interfaces.py out/multi_agent_framework_v18_optimized/interfaces.py
+--- fw/multi_agent_framework_v16_optimized/interfaces.py	2026-07-23 14:17:42.000000000 +0000
++++ out/multi_agent_framework_v18_optimized/interfaces.py	2026-07-25 03:40:01.000000000 +0000
+@@ -675,6 +675,47 @@
+     return ", ".join(p for p in (params or []) if p != "self")
+ 
+ 
++def _required_params(params):
++    """v18: 冻结签名中的必填参数（无默认值、非 self/*args/**kwargs）。
++
++    压测中 `Message.__init__() missing 1 required positional argument: 'payload'`
++    一类失败（跨 T6/T7 共 9+ 次）属于“调用冻结接口时漏传必填参数”，v17 的 L0.5
++    只查多传关键字，查不到漏传；这里补上。无法判定时返回 None（不判）。
++    """
++    if not params:
++        return None
++    req = []
++    for p in params:
++        s = str(p).strip()
++        if not s or s in ("self", "cls", "*", "/"):
++            continue
++        if s.startswith("*"):
++            return None  # *args/**kwargs -> 不判定
++        if "=" in s:
++            continue
++        req.append(s.split(":")[0].strip())
++    return req
++
++
++def _missing_required(sig_params, call_node, drop_self: bool):
++    """返回未提供的必填参数列表；无法确定则返回 []。"""
++    try:
++        req = _required_params(sig_params)
++        if req is None:
++            return []
++        if any(isinstance(a, ast.Starred) for a in call_node.args):
++            return []
++        if any(kw.arg is None for kw in call_node.keywords):
++            return []
++        ordered = [p for p in req]
++        # 位置实参按声明顺序绑定（保守：只用必填参数序列近似）
++        supplied = set(ordered[:len(call_node.args)])
++        supplied |= {kw.arg for kw in call_node.keywords if kw.arg}
++        return [r for r in req if r not in supplied]
++    except Exception:
++        return []
++
++
+ def check_dependency_calls(ws, state, changed_files, logger=None) -> list:
+     """L0.5 消费者侧接口静态预检（确定、进程内、无 LLM、无 pytest）。
+ 
+@@ -736,6 +777,14 @@
+                         continue
+                     allowed, skip = _allowed_keywords(methods.get(method))
+                     if not skip:
++                        miss = _missing_required(methods.get(method), node, drop_self=True)
++                        if miss:
++                            violations.append({
++                                "path": rel, "line": getattr(node, "lineno", 0),
++                                "kind": "missing_required_arg",
++                                "detail": (f"{cls}.{method}() 漏传必填参数 {miss}；其冻结签名为 "
++                                           f"({_sig_params_str(methods.get(method))})，运行期必报 TypeError。"),
++                            })
+                         bad = [k for k in kwnames if k not in allowed]
+                         if bad:
+                             violations.append({
+@@ -751,6 +800,14 @@
+                     if name in classes:
+                         allowed, skip = _allowed_keywords(classes[name].get("init"))
+                         if not skip:
++                            miss = _missing_required(classes[name].get("init"), node, drop_self=True)
++                            if miss:
++                                violations.append({
++                                    "path": rel, "line": getattr(node, "lineno", 0),
++                                    "kind": "missing_required_arg",
++                                    "detail": (f"{name}(...) 构造漏传必填参数 {miss}；其冻结 __init__ 参数为 "
++                                               f"({_sig_params_str(classes[name].get('init'))})，运行期必报 TypeError。若该类要求通过工厂创建，请改用已发布的工厂方法。"),
++                                })
+                             bad = [k for k in kwnames if k not in allowed]
+                             if bad:
+                                 violations.append({
+diff -ru fw/multi_agent_framework_v16_optimized/orchestrator.py out/multi_agent_framework_v18_optimized/orchestrator.py
+--- fw/multi_agent_framework_v16_optimized/orchestrator.py	2026-07-23 09:59:19.000000000 +0000
++++ out/multi_agent_framework_v18_optimized/orchestrator.py	2026-07-25 03:46:45.000000000 +0000
+@@ -1312,7 +1312,11 @@
+                     # Include menu payload digest so upstream code/interface changes cannot reuse
+                     # a stale context-selection result for the same task/failure text.
+                     menu_payload = "\n".join(str(m.get("id", "")) + ":" + str(m.get("body") or m.get("payload") or m.get("summary") or "")[:4000] for m in menu)
+-                    cache_key = (task.id, stage, failure_kind, obs_digest, self._short_digest(menu_ids), self._short_digest(menu_payload))
++                    # v18: 加入 attempts 分桶。压测 round_002 T4R2 在 attempts=7/blocked 下连续 9 次
++                    #      broker_cache_hit，反复复用同一份不足的上下文 -> 永远学不会。
++                    #      分桶后，每升一档返工就重新请 broker 选上下文（成本可控，成功率优先）。
++                    attempt_bucket = min(int(getattr(task, "attempts", 0) or 0), 3)
++                    cache_key = (task.id, stage, failure_kind, obs_digest, self._short_digest(menu_ids), self._short_digest(menu_payload), attempt_bucket)
+                     with self._broker_cache_lock:
+                         res = self._broker_cache.get(cache_key)
+                     if res is not None:
+@@ -1945,8 +1949,10 @@
+                         self.state.log("coder_salvage", task=task.id, step=step,
+                                        files=len(salvaged) - 1)
+                     actions = salvaged
+-            if not actions:
+-                # 最后防线：正则也抢救不出时，才花一次（快速模型）调用让转换 agent 把非协议输出转成协议
++            if not actions and ("```" in (reply or "") or "FILE:" in (reply or "")):
++                # 最后防线：正则也抢救不出时，才花一次（快速模型）调用让转换 agent 把非协议输出转成协议。
++                # v18：若回复里根本没有任何代码围栏/FILE 标记（纯文字商讨、拒绝语），
++                # 转换 agent 也无米下锅，直接省掉这次调用（压测中 convert 共 94 次）。
+                 conv = self._call(A.converter_messages(reply), self.converter_model,
+                                   tag=f"convert:{task.id}:step{step}")
+                 conv_actions = T.parse_actions(conv) or T.salvage_file_blocks(conv)
+@@ -1959,7 +1965,7 @@
+                     actions = conv_actions
+             if not actions:
+                 empty_streak += 1
+-                observation = "[格式纠正] 未检测到文件；���输出 FILE: ���径 + 完整代码块。"
++                observation = A.format_retry_observation(task, target_file)
+                 self.state.log("coder_no_actions", task=task.id, step=step)
+                 if empty_streak >= 2:
+                     print("  [stop-steps] 连续多步无有效输出，提前结束编码轮，交给测试闸门/审查", flush=True)
+@@ -2228,8 +2234,15 @@
+                 return False
+         else:
+             dump = self._clip_text(self._dump_files(task.files), 26000, head=12000)
++            # v18：Reviewer 也要看到自己历次的退回意见，否则会“移动球门”；返工 3 次起开启范围冻结。
++            try:
++                prior_rej = RM.render_repair_history(task)
++            except Exception:
++                prior_rej = ""
+             msgs = A.reviewer_messages(self._task_goal(task, limit=3500), self._task_contracts(task, limit=6000),
+-                                       task, dump, self._clip_text(out, 3500, head=800), code)
++                                       task, dump, self._clip_text(out, 3500, head=800), code,
++                                       prior_rejections=self._clip_text(prior_rej, 1800, head=1200),
++                                       scope_freeze=bool(getattr(task, "attempts", 0) >= 3))
+             verdict, _ = self._ask_json(
+                 msgs, self.reviewer_model, key="approved",
+                 what=f"reviewer:{task.id}:review{task.attempts}", reformat_retries=1,
+@@ -2316,7 +2329,10 @@
+             if self.replan:
+                 trigger = ("reviewer" if verdict.get("replan_request")
+                            else ("exhausted" if task.status == STATUS_BLOCKED else None))
+-                if trigger is None and task.attempts >= 2:
++                # v18：格式/语法/构造缺口类失败不是“任务边界划错了”，不应触发重规划；
++                # 压测中每轮 replanner 被调 6~9 次，大量是被这类失败误点燃（纯浪费调用与时间）。
++                _fk = (getattr(finfo, "kind", "") if finfo else "")
++                if trigger is None and task.attempts >= 2 and _fk not in ("format", "syntax", "construction"):
+                     trigger = "early_failure" if code != 0 else "early_reviewer"
+                 if trigger and self._maybe_replan(task, trigger):
+                     # 原任务已被 supersede（superseded_by 置位，调度自动跳过），职��由新子任务接管。
+diff -ru fw/multi_agent_framework_v16_optimized/quality_gates.py out/multi_agent_framework_v18_optimized/quality_gates.py
+--- fw/multi_agent_framework_v16_optimized/quality_gates.py	2026-07-23 14:18:07.000000000 +0000
++++ out/multi_agent_framework_v18_optimized/quality_gates.py	2026-07-25 03:40:01.000000000 +0000
+@@ -199,6 +199,28 @@
+         except Exception as e:
+             _log("gate_l05_error", task=task_id, error=repr(e)[:200])
+ 
++    # ---- L0.6 文件自洽性静态预检（v18 新增） ----
++    # variant_1 压测头号失败是 coder 在**自己刚写的文件内**自相矛盾：自造 DummyMessage 后用
++    # 错参数构造（TypeError ... missing 2 required positional arguments，22 次）、把单例实例当
++    # 函数调（'_MessageFactory' object is not callable，15 次）。L0 只查语法、L0.5 只查
++    # "消费者 vs 冻结依赖"且显式跳过本地定义 -> 完全盲区。本层把它们提前到写盘即拦。
++    if os.environ.get("N2A_SELF_CONSISTENCY_CHECK", "1") != "0":
++        try:
++            import static_selfcheck as _SSC
++            _sviols = _SSC.check_file_self_consistency(
++                ws, state, changed_files,
++                logger=lambda ev, **kw: _log(ev, **kw))
++            if _sviols:
++                res.ran_levels.append("L0.6")
++                res.ok = False
++                res.level = "L0.6"
++                res.exit_code = 1
++                res.output = _SSC.render_self_consistency_violations(_sviols)
++                _log("gate_failed", task=task_id, level="L0.6", violations=len(_sviols))
++                return res
++        except Exception as e:
++            _log("gate_l06_error", task=task_id, error=repr(e)[:200])
++
+     # ---- L1 任务测试（权威） ----
+     res.ran_levels.append("L1")
+     code, out = run_fn(task_test_cmd)
+Only in out/multi_agent_framework_v18_optimized: static_selfcheck.py
+Binary files fw/multi_agent_framework_v16_optimized/tests_smoke/__pycache__/test_adaptive_stress_controls.cpython-313.pyc and out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__/test_adaptive_stress_controls.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/tests_smoke/__pycache__/test_behavior_contract_runtime_governance.cpython-313.pyc and out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__/test_behavior_contract_runtime_governance.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/tests_smoke/__pycache__/test_changeset_metadata.cpython-313.pyc and out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__/test_changeset_metadata.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/tests_smoke/__pycache__/test_context_index_menu.cpython-313.pyc and out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__/test_context_index_menu.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/tests_smoke/__pycache__/test_contract_test_governance.cpython-313.pyc and out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__/test_contract_test_governance.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/tests_smoke/__pycache__/test_contracts_model.cpython-313.pyc and out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__/test_contracts_model.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/tests_smoke/__pycache__/test_explore_protocol.cpython-313.pyc and out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__/test_explore_protocol.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/tests_smoke/__pycache__/test_golden_path_e2e.cpython-313.pyc and out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__/test_golden_path_e2e.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/tests_smoke/__pycache__/test_impact_graph_contracts.cpython-313.pyc and out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__/test_impact_graph_contracts.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/tests_smoke/__pycache__/test_latest_stress_controls.cpython-313.pyc and out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__/test_latest_stress_controls.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/tests_smoke/__pycache__/test_replay_pairwise.cpython-313.pyc and out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__/test_replay_pairwise.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/tests_smoke/__pycache__/test_replay_summary.cpython-313.pyc and out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__/test_replay_summary.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/tests_smoke/__pycache__/test_run_metrics.cpython-313.pyc and out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__/test_run_metrics.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/tests_smoke/__pycache__/test_shadow_workspace_isolation.cpython-313.pyc and out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__/test_shadow_workspace_isolation.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/tests_smoke/__pycache__/test_single_file_manifest.cpython-313.pyc and out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__/test_single_file_manifest.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/tests_smoke/__pycache__/test_static_iface_check.cpython-313.pyc and out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__/test_static_iface_check.cpython-313.pyc differ
+Only in out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__: test_static_selfcheck.cpython-313.pyc
+Binary files fw/multi_agent_framework_v16_optimized/tests_smoke/__pycache__/test_stress_regression_fixes.cpython-313.pyc and out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__/test_stress_regression_fixes.cpython-313.pyc differ
+Binary files fw/multi_agent_framework_v16_optimized/tests_smoke/__pycache__/test_stress_summary_md.cpython-313.pyc and out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__/test_stress_summary_md.cpython-313.pyc differ
+Only in out/multi_agent_framework_v18_optimized/tests_smoke/__pycache__: test_v18_regressions.cpython-313.pyc
+Only in out/multi_agent_framework_v18_optimized/tests_smoke: test_static_selfcheck.py
+Only in out/multi_agent_framework_v18_optimized/tests_smoke: test_v18_regressions.py
+Only in out/multi_agent_framework_v18_optimized: v18_patches.diff

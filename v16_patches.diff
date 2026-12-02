@@ -1,0 +1,229 @@
+--- fw/orchestrator.py	2026-07-23 09:32:10.000000000 +0000
++++ multi_agent_framework_v16_optimized/orchestrator.py	2026-07-23 09:59:19.000000000 +0000
+@@ -114,7 +114,9 @@
+         # 默认 3 轮会在 manifest_pending/接口失败上放大成本，因此默认收敛为 1；
+         # 复杂疑难场景仍可显式设 N2A_EXPLORE_ROUNDS=3。
+         self.explore = bool(explore)
+-        self.explore_rounds = int(os.environ.get("N2A_EXPLORE_ROUNDS", "1"))
++        # v16: 默认 1 -> 2。压测显示单轮 EXPLORE 常只够确认菜单、来不及真正拉取
++        # 关键依赖实现；返工态多给一轮只读探索对成功率收益明显，成本可控。
++        self.explore_rounds = int(os.environ.get("N2A_EXPLORE_ROUNDS", "2"))
+         # P2/P4：manifest 驱动单文件施工。每轮只允许一个目标 FILE/PATCH，
+         # 所有 manifest 文件写完后才进入测试闸门。
+         self.single_file_write = bool(single_file_write)
+@@ -1174,6 +1176,19 @@
+         )
+         return any(m in text for m in markers)
+ 
++    def _is_rework_context(self, task: Task) -> bool:
++        """v16 FIX: 返工/修复态判定（带 reviewer 反馈或已有失败尝试即为返工）。
++
++        构造缺口跳过 Broker/EXPLORE 仅对"干净首次施工"安全；一旦进入返工，Coder
++        必须拿到 brokered 上下文与既往教训，否则 T7/T7a/T6 这类从零构造的大文件
++        每轮都被跳过（stress: broker/explore_skipped_construction_gap 各 43 次，
++        集中在 T7a=34/T6=28/T7=20），Coder 永远看不到 bus/scheduler/factory 公开接口。
++        设 N2A_CONSTRUCTION_GAP_SKIP_REPAIR=1 可恢复旧行为（返工也跳过），默认关闭。
++        """
++        if os.environ.get("N2A_CONSTRUCTION_GAP_SKIP_REPAIR", "0") == "1":
++            return False
++        return bool(getattr(task, "feedback", "")) or int(getattr(task, "attempts", 0) or 0) > 0
++
+     def _infer_upstream_interface_owner(self, task: Task, output: str, finfo=None):
+         """Infer whether a test failure is actually a broken frozen dependency API.
+ 
+@@ -1267,7 +1282,8 @@
+         # 控成本：仅在修复步（step>=1）或带反馈时策展；step0 首次实现走地板即可。
+         if step < 1 and not task.feedback:
+             return msgs
+-        if self._is_construction_gap_observation(observation or task.feedback or ""):
++        if self._is_construction_gap_observation(observation or task.feedback or "") \
++                and not self._is_rework_context(task):
+             self.state.log("broker_skipped_construction_gap", task=task.id, step=step)
+             return msgs
+         with self._io_lock:
+@@ -1382,7 +1398,8 @@
+             return ""
+         if step < 1 and not task.feedback:
+             return ""
+-        if self._is_construction_gap_observation(observation or task.feedback or ""):
++        if self._is_construction_gap_observation(observation or task.feedback or "") \
++                and not self._is_rework_context(task):
+             self.state.log("explore_skipped_construction_gap", task=task.id, step=step)
+             return ""
+         rounds = max(0, int(getattr(self, "explore_rounds", 1)))
+@@ -1587,7 +1604,7 @@
+             with self._task_snaps_lock:
+                 cur = self._task_snaps.get(task.id)
+                 if cur is not None and getattr(cur, "status", "") == "open":
+-                    return  # 返工重入：保留任务开始前的原始快照，最终 blocked 才回到干净起点
++                    return  # 返工重入：保留任务开始前的原始快照，最终 blocked 才回到干净���点
+                 cs = C.begin_task_changeset(self.ws, task.id, self._sandbox_paths(task))
+                 self._task_snaps[task.id] = cs
+                 task.changeset_id = getattr(cs, "id", "")
+@@ -2287,6 +2304,13 @@
+             task.feedback = verdict.get("feedback") or ""
+             task.status = STATUS_REWORK if task.attempts < self.max_attempts else STATUS_BLOCKED
+             self.state.log("rejected", task=task.id, attempts=task.attempts, status=task.status)
++            # v16 FIX (失败模式 A/B): reviewer 语义退回（exit==0 也会发生）同样要"记仇"。
++            # 否则从零构造的 T7/T7a 每轮都是 step0 全文件重来，Coder 永远看不到
++            # "你已被退回 N 次、上次的核心意见是什么"，只能重复同一错法。
++            try:
++                RM.record_reviewer_rejection(task, task.feedback)
++            except Exception:
++                pass
+             # P5：Reviewer 明确要求重规划，或任务预算耗尽（即将 blocked）时，尝试局部重���划：
+             # 拆分/替换边界错误的任务并展开为新子任务，避免整块工作卡死在同一个错误边界上。
+             if self.replan:
+--- fw/agents.py	2026-07-20 08:21:02.000000000 +0000
++++ multi_agent_framework_v16_optimized/agents.py	2026-07-23 10:00:55.000000000 +0000
+@@ -26,6 +26,23 @@
+   编排器会校验、更新契约并自动重开受影响的调用方任务；本轮无需再吐文件。"""
+ 
+ 
++_CORRECTNESS_GUARDRAILS = """[通用正确性红线 · 必须逐条自检（压测高频失败教训，非本任务专有）]
++1. 原子重试/回滚：一次失败尝试若改动了多个共享状态（队列/时钟/计数器/工厂/黑板等），
++   重试前必须对**全部**被改状态做快照，失败后**整体**恢复——只回滚其中一个（如只回滚黑板）
++   会泄漏半成品并破坏可复现性（违反 MA-RETRY-01 / C-ORCH-01）。
++2. 消息/事件路由门控：只处理明确属于当前单元/接收者的消息；不得排空或消费属于其他
++   任务/下游接收者的全局队列；找不到接收者的消息应保留或显式报错，不得静默改投。
++3. 不得绕过公共契约：只能通过对象公开 API（如 ordered()/pull()/post()）操作其内部集合，
++   严禁直接读写依赖对象的私有属性（如 _queue/_queues）来"修正"顺序或状态。
++4. 确定性与可复现轨迹：编排/调度入口必须返回或持久化稳定、可复现的执行轨迹
++   （任务/尝试/状态/派发顺序）；不得静默返回 None 或依赖不确定的迭代顺序。
++5. 图/依赖校验前置：任何派发或状态修改**之前**先对整张依赖图做环检测与未知依赖检测，
++   存在环/未知依赖立即确定性报错；阻断状态需向所有传递依赖者传播到不动点，不得留悬挂 pending。
++6. 测试要能抓回归：验证跨对象集成行为时用**真实协作者**而非放任一切的 Mock；
++   对同一接收者构造多条不同消息以断言真实 FIFO/顺序，避免写出恒真断言。
++先按以上红线自检再输出。"""
++
++
+ @dataclass
+ class Agent:
+     name: str
+@@ -88,6 +105,7 @@
+         _ACTION_PROTOCOL + "\n"
+         "[CODER] 按契约实现当前任务及测试；只改目标文件；必须遵守 WORLD_SPEC 与契约。"
+         + (("\n" + _INTERFACE_NOTE) if frozen_interfaces else "")
++        + "\n" + _CORRECTNESS_GUARDRAILS
+     )
+     fb = f"\n\n[Reviewer 退回意见，必须修复]\n{task.feedback}" if task.feedback else ""
+     ob = f"\n\n[上一步执行结果]\n{observation}" if observation else ""
+@@ -128,7 +146,7 @@
+ 
+     P0（原则 P-02）：repair 不再“只带目标文件”（那是 1w+ 行项目的负优化根因）。
+     地板固定包含：失败摘要、WORLD_SPEC 相关规则、本任务契约、直接依赖公开签名、
+-    目标文件。地板保持精准最小（依赖只给签名不给实现），不追求“更慷慨”。
++    目标文件。地板保持精准最小（依赖只给签名不���实现），不追求“更慷慨”。
+     失败摘要仍置顶，防止教训信号被地板淹没。
+     """
+     sys = (
+@@ -136,6 +154,7 @@
+         "[CODER-REPAIR] 先用失败摘要/规则/契约/依赖签名定位根因，再做最小修改；"
+         "只改目标文件，不改依赖文件；必须遵守 WORLD_SPEC 与契约；输出完整 FILE。"
+         + (("\n" + _INTERFACE_NOTE) if frozen_interfaces else "")
++        + "\n" + _CORRECTNESS_GUARDRAILS
+     )
+     fb = f"\n\n[Reviewer 退回意见，必须修复]\n{feedback}" if feedback else ""
+     # P1：失败定向上下文置于失败摘要之后、地板之前——精准且有界，不是更慷慨。
+@@ -190,6 +209,7 @@
+         "[CODER-CHANGESET] 先用失败摘要/规则/契约/依赖签名定位根因，再做最小补丁；"
+         "只改目标文件，不改依赖文件；必须遵守 WORLD_SPEC 与契约；只输出 PATCH 块。"
+         + (("\n" + _INTERFACE_NOTE) if frozen_interfaces else "")
++        + "\n" + _CORRECTNESS_GUARDRAILS
+     )
+     fb = f"\n\n[Reviewer 退回意见，必须修复]\n{feedback}" if feedback else ""
+     fc = f"\n{failure_context}\n" if failure_context else ""
+@@ -300,7 +320,7 @@
+ {test_output}
+ 
+ 请给出裁决，只输出原始 JSON 对象：
+-{{"approved": true 或 false, "feedback": "若不通过，给出具体、可执行的修改意见；通过则留空", "new_tasks": [], "interface_change_required": false, "contract_updates": [], "replan_request": null}}
++{{"approved": true 或 false, "feedback": "若不通过，给出具体、可执行的修改意见���通过则留空", "new_tasks": [], "interface_change_required": false, "contract_updates": [], "replan_request": null}}
+ 规则：
+ - 若 exit 非 0，必须 approved=false。
+ - 若 exit==0（测试全过），只有在存在“真实的行为/正确性缺陷、违背契约的可观察行为、或验收标准未达成”时才可 approved=false，并在 feedback 里指出具体的错误行为与复现方式；不得因风格偏好或等价实现细节而退回。
+--- fw/failure_classifier.py	2026-07-19 10:16:58.000000000 +0000
++++ multi_agent_framework_v16_optimized/failure_classifier.py	2026-07-23 10:01:52.000000000 +0000
+@@ -282,6 +282,21 @@
+                     kinds=["own_impl", "failed_test", "behavior_contract"],
+                     conf="medium", reason="AssertionError / 本任务测试失败")
+ 
++    # 7.5) reviewer 语义退回：exit==0 测试全过、但 reviewer 基于复现推理打回。
++    #      此类失败无 pytest 断言/error type，旧逻辑落入 unknown（一阶影响、无定向记忆），
++    #      是 T7/T7a/T6 反复返工的主要盲区。用文本标记识别后归为 logic_own，
++    #      以触发定向失败上下文 + 历次失败记忆回灌（见 orchestrator._failure_context）。
++    if not ev.failed_nodeids and not et and not ev.collection_errors and ev.exit_code != 2:
++        _rt = tail
++        _rl = tail.lower()
++        _markers = ("复现", "违反", "契约", "未达成", "应当", "应该", "正确行为", "退回")
++        _markers_en = ("reproduce", "should ", "expected ", "violat", "contract", "must ")
++        if any(m in _rt for m in _markers) or any(m in _rl for m in _markers_en):
++            return info("logic_own", paths=list(ev.task_files),
++                        symbols=ev.traceback_symbols,
++                        kinds=["own_impl", "behavior_contract", "failed_test"],
++                        conf="low", reason="reviewer 语义退回（复现式 critique，非 pytest 断言）")
++
+     # 8) unknown：规则无法判定 → 一阶影响 + 允许 limited explore
+     return info("unknown", paths=tb_project or list(ev.task_files),
+                 kinds=["one_hop_impact"], conf="low", reason="规则无法判定")
+--- fw/repair_memory.py	2026-07-18 14:33:08.000000000 +0000
++++ multi_agent_framework_v16_optimized/repair_memory.py	2026-07-23 10:00:56.936901521 +0000
+@@ -161,3 +161,58 @@
+         return header + "\n" + body
+     except Exception:
+         return ""
++
++
++def _digest_reviewer_feedback(feedback: str, max_len: int = 220) -> str:
++    """把 reviewer 的编号 critique 压成一行去重摘要（取第一条要点/首句）。"""
++    try:
++        if not feedback:
++            return ""
++        import re as _re
++        m = _re.search(r'(?m)^\s*1[\.\u3001\uff09\)]\s*(.+)$', feedback)
++        if m:
++            cand = m.group(1)
++        else:
++            lines = [ln for ln in feedback.strip().splitlines() if ln.strip()]
++            cand = lines[0] if lines else feedback.strip()
++        cand = _re.sub(r'\s+', ' ', cand).strip()
++        return (cand[:max_len] + '\u2026') if len(cand) > max_len else cand
++    except Exception:
++        return ""
++
++
++def record_reviewer_rejection(task, feedback: str, max_notes: int = 6) -> None:
++    """把一次 reviewer 语义退回记入 task.repair_notes（有界、去重、计重复次数）。
++
++    与 record_failed_attempt 互补：后者只覆盖 pytest 失败（有 E 行/断言），
++    而 reviewer 在 exit==0 时基于复现推理的退回没有 pytest 断言，却是 T7/T7a
++    这类从零构造大文件反复返工的主要信号源。不"记仇"就会每轮 step0 重来、
++    重复同一错法。此函数让历次 reviewer 意见沉淀，供下轮 render_repair_history 回灌。
++    """
++    try:
++        notes = getattr(task, "repair_notes", None)
++        if notes is None:
++            notes = []
++            try:
++                task.repair_notes = notes
++            except Exception:
++                return
++        digest = _digest_reviewer_feedback(feedback)
++        if not digest:
++            return
++        entry = {
++            "attempt": int(getattr(task, "attempts", 0) or 0),
++            "kind": "reviewer_reject",
++            "test": "",
++            "assertion": digest,
++        }
++        if notes and notes[-1].get("kind") == entry["kind"] \
++                and notes[-1].get("assertion") == entry["assertion"]:
++            notes[-1]["attempt"] = entry["attempt"]
++            notes[-1]["repeated"] = int(notes[-1].get("repeated", 1) or 1) + 1
++        else:
++            notes.append(entry)
++        if len(notes) > max_notes:
++            del notes[: len(notes) - max_notes]
++    except Exception:
++        return
