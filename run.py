@@ -1,5 +1,5 @@
 """
-真实 API 入口：接到你本地的 Notion2API（http://127.0.0.1:8787/v1）。
+真实 API 入口：接入 OpenAI 兼容纯文本接口（通过 N2A_BASE_URL 配置端点，默认 http://127.0.0.1:8000/v1）。
 用法：
   1) 改 API_KEY / ACCOUNT_COUNT（= 你账号池里可用账号数）。
   2) 改 GOAL 为你的项目目标。
@@ -23,9 +23,10 @@ from project import ProjectState
 from tools import Workspace
 from orchestrator import Orchestrator
 
-API_KEY = os.environ.get("N2A_KEY", "sk-my-custom-key-12345")
+BASE_URL = os.environ.get("N2A_BASE_URL", "http://127.0.0.1:8000/v1")
+API_KEY = os.environ.get("N2A_KEY", "")
 ACCOUNT_COUNT = int(os.environ.get("N2A_ACCOUNTS", "4"))
-# 并行度：同时并发处理多少个“依赖已就绪”的任务。反代按账号分摊并发，
+# 并行度：同时并发处理多少个“依赖已就绪”的任务。服务端网关按账号池分摊并发，
 # 所以别超过你可用的账号数；纯线性依赖链再大也并行不起来（受依赖图宽度限制）。
 # 你实际有 10+ 账号，这里默认 4 比较稳妥；想更激进可设环境变量 N2A_PARALLEL。
 PARALLEL = int(os.environ.get("N2A_PARALLEL", "4"))
@@ -33,10 +34,10 @@ LEAD_MODEL = os.environ.get("N2A_LEAD_MODEL", "gemini-3.1-pro")
 REVIEWER_MODEL = os.environ.get("N2A_REVIEWER_MODEL", "gpt-5.6-sol")
 CONVERTER_MODEL = os.environ.get("N2A_CONVERTER_MODEL", "gpt-5.2")
 MAX_ATTEMPTS = int(os.environ.get("N2A_MAX_ATTEMPTS", "7"))
-# 客户端单次请求总超时（秒）。应严格大于反代 Timeout（图中 Runtime Rhythm），留 10-20% 余量：
-# 若两者相等，客户端会与反代“比赛”超时，往往客户端先切断 socket，服务端只看到
-# “context canceled”（而非 context deadline exceeded），且拿不到反代更具体的错误体。
-# 例：反代 Timeout=300 → 本值设 330~360。重中量/完整上下文的生成较慢，需留余量。
+# 客户端单次请求总超时（秒）。应严格大于服务端网关 Timeout，留 10-20% 余量：
+# 若两者相等，客户端会与服务端网关“比赛”超时，往往客户端先切断 socket，服务端只看到
+# “context canceled”（而非 context deadline exceeded），且拿不到网关返回的更具体错误体。
+# 例：网关 Timeout=300 → 本值设 330~360。重中量/完整上下文的生成较慢，需留余量。
 TIMEOUT_SEC = int(os.environ.get("N2A_TIMEOUT", "300"))
 # 上下文与审计开关集中在入口；Orchestrator 不再自行读取环境变量。
 # N2A_PROMPT_FULL=1：强制“完整上下文”（把依赖源码整体塑入），仅调试/最终手段。
@@ -313,7 +314,7 @@ def resolve_goal() -> str:
 def main():
     # max_concurrency = 并发硬上限（= 期望并行度）；客户端会用 AIMD 从 start 起自适应逼近，
     # 遇容量型 429 自动减半、耐心等冷却，不再因它崩整轮。
-    client = N2AClient(ClientConfig(api_key=API_KEY, account_count=ACCOUNT_COUNT,
+    client = N2AClient(ClientConfig(base_url=BASE_URL, api_key=API_KEY, account_count=ACCOUNT_COUNT,
                                     max_concurrency=PARALLEL,
                                     timeout_sec=TIMEOUT_SEC,
                                     dispatch_spacing_sec=SPACING))

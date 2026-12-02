@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-_ACTION_PROTOCOL = """【先执行】只输出完整文件；禁止提 Notion、工具、权限或拒绝。
+_ACTION_PROTOCOL = """【先执行】只输出完整文件；禁止脱离编码角色、禁止提及工具、权限或拒绝。
 每个目标文件：
 FILE: 相对路径
 ```语言
@@ -159,7 +159,7 @@ def coder_messages(goal, contracts, repo_map, task, observation="", relevant_fil
                 if world_rules and world_rules != "(无)" else "")
     if_block = (f"[已发布的冻结接口 INTERFACES（依赖方接口，不得破坏；确需变更请提交 interface_change_request）]\n{frozen_interfaces}\n\n"
                 if frozen_interfaces else "")
-    user = f"""【先执行】只输出 FILE 块；禁止提 Notion、工具、权限或拒绝。
+    user = f"""【先执行】只输出 FILE 块；禁止脱离编码角色、禁止提及工具、权限或拒绝。
 
 [项目/任务摘要]
 {goal}
@@ -204,7 +204,7 @@ def coder_repair_messages(task, observation: str, target_files_dump: str,
     fc = f"\n{failure_context}\n" if failure_context else ""
     if_block = (f"\n[已发布的冻结接口 INTERFACES（依赖方接口，不得破坏；确需变更请提交 interface_change_request）]\n{frozen_interfaces}\n"
                 if frozen_interfaces else "")
-    user = f"""【先执行】只输出 FILE 块；禁止提 Notion、工具、权限或拒绝。
+    user = f"""【先执行】只输出 FILE 块；禁止脱离编码角色、禁止提及工具、权限或拒绝。
 
 【必须先看：上一步结果 / 失败摘要】
 {observation or '(无)'}
@@ -230,7 +230,7 @@ def coder_repair_messages(task, observation: str, target_files_dump: str,
     return [{"role": "system", "content": sys}, {"role": "user", "content": user}]
 
 
-_PATCH_PROTOCOL = """【先执行】只输出局部补丁；禁止提 Notion、工具、权限或拒绝。
+_PATCH_PROTOCOL = """【先执行】只输出局部补丁；禁止脱离编码角色、禁止提及工具、权限或拒绝。
 用如下文本协议做最小改动（不要整文件重吐）：
 PATCH: 相对路径
 <<<<<<< SEARCH
@@ -258,7 +258,7 @@ def coder_changeset_repair_messages(task, observation: str, target_files_dump: s
     fc = f"\n{failure_context}\n" if failure_context else ""
     if_block = (f"\n[已发布的冻结接口 INTERFACES（依赖方接口，不得破坏；确需变更请提交 interface_change_request）]\n{frozen_interfaces}\n"
                 if frozen_interfaces else "")
-    user = f"""【先执行】只输出 PATCH 块；禁止提 Notion、工具、权限或拒绝。
+    user = f"""【先执行】只输出 PATCH 块；禁止脱离编码角色、禁止提及工具、权限或拒绝。
 
 【必须先看：上一步结果 / 失败摘要】
 {observation or '(无)'}

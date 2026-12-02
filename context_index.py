@@ -357,7 +357,7 @@ def _line_of(info):
 # P1+ Candidate Menu / Deterministic Floor
 # ---------------------------------------------------------------------------
 # The original functions above build a single failure-context string.  The
-# industrial-control design needs one more layer: a closed candidate menu with
+# deterministic-control design needs one more layer: a closed candidate menu with
 # stable IDs.  Broker / future EXPLORE actions may only refer to these IDs; the
 # final prompt is then rendered from selected IDs.  These helpers are deliberately
 # duck-typed and import-free so context_index.py remains usable by orchestrator,

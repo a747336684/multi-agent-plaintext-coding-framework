@@ -212,7 +212,7 @@ class Orchestrator:
         with self._io_lock:
             self.llm_calls += 1
             n = self.llm_calls
-            # 每次调用都打印耗时，让你能直观判断是“反代慢”而非“卡死”
+            # 每次调用都打印耗时，让你能直观判断是“上游响应慢”而非“卡死”
             print(f"  [call#{n}] {tag or 'call'} model={model} 用时{dt:.1f}s 回复{len(reply)}字", flush=True)
             self._log_turn(tag or "call", model, messages, reply)
         return reply
@@ -233,7 +233,7 @@ class Orchestrator:
         """完整记录每一次模型回复：
         - transcript.jsonl（与 project.json 同级）：结构化一行一条（默认只含消息摘要与回复全文）
         - .debug/turn_XXX_<tag>.txt：人可读的单次回复（方便直接打开看）
-        也便于事后排查“Notion 身份拒答”这类回复。"""
+        也便于事后排查“身份漂移拒答”这类回复。"""
         if not getattr(self, "disk_logging", True):
             return
         self.turn += 1
@@ -2433,7 +2433,7 @@ class Orchestrator:
 
     def _run_task(self, task) -> bool:
         """一个任务的完整生命周期：编码 -> 测试闸门 + 审查。供线程池并发调用。
-        不同任务的 LLM 调用并行发出，反代会自动将它们摸到不同账号上。"""
+        不同任务的 LLM 调用并行发出，服务端网关会自动分发并行请求。"""
         if not self.shadow_workspace:
             self._work_task(task)
             if getattr(task, "_pause_for_upstream_interface", False):

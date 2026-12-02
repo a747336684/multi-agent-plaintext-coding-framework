@@ -12,7 +12,7 @@
 project.json 与 manifest 汇总指标，打印对照表并落盘报告。
 
 用法（Windows CMD / *nix 通用）：
-  set N2A_KEY=...            # 真实反代密钥（--dry-run 不需要）
+  set N2A_KEY=...            # API 密钥（--dry-run 不需要）
   set N2A_ACCOUNTS=8
   set N2A_LEAD_MODEL=opus-4.8
   set N2A_REVIEWER_MODEL=gpt-5.6-sol
@@ -556,7 +556,7 @@ def main(argv: Optional[list] = None) -> int:
 
     report_md = _build_report(a, b, name_a=name_a, name_b=name_b)
     # newline="\n" forces LF endings; on Windows the default text mode
-    # rewrites \n -> \r\n, and CRLF breaks Markdown table rendering in Notion.
+    # rewrites \n -> \r\n, and CRLF breaks Markdown table rendering in common viewers.
     (out_dir / "ab_report.md").write_text(report_md, encoding="utf-8", newline="\n")
     (out_dir / "ab_report.json").write_text(
         json.dumps({

@@ -6,7 +6,7 @@ This file is the central reference for environment variables used by `run.py`, `
 
 The runtime has one policy: maximize completed tasks per round and minimize avoidable rework. There is no alternate fast/cost profile.
 
-For normal industrial-mode runs:
+For normal full-control runs:
 
 ```bash
 export N2A_REPAIR_MODE=classifier
@@ -27,8 +27,8 @@ export N2A_SHADOW_WORKSPACE=1
 
 | Variable | Default | Meaning |
 |---|---:|---|
-| `N2A_KEY` | `sk-my-custom-key-12345` | API key for the local Notion2API-compatible endpoint. |
-| `N2A_BASE_URL` | `http://127.0.0.1:8787/v1` in replay client | API base URL used by replay client. |
+| `N2A_KEY` | `""` (set via env) | API key for the OpenAI-compatible pure-text endpoint. |
+| `N2A_BASE_URL` | `http://127.0.0.1:8000/v1` | API base URL for the OpenAI-compatible pure-text endpoint. |
 | `N2A_ACCOUNTS` | `4` | Number of available accounts / hard concurrency source. |
 | `N2A_PARALLEL` | `4` | Task-level parallelism; dependency and shadow-workspace guards still bound safe concurrency. |
 | `N2A_LEAD_MODEL` | `gemini-3.5-flash` | Lead Coder / Planner model. |

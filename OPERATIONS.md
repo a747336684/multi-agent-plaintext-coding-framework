@@ -49,7 +49,7 @@ To keep blocked tasks blocked:
 export N2A_RETRY_BLOCKED=0
 ```
 
-## 3. Recommended industrial mode
+## 3. Recommended default full-control mode
 
 These are already the intended defaults, but making them explicit is useful for CI or batch runs:
 

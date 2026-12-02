@@ -631,8 +631,8 @@ def _build_client(use_mock, min_concurrency=1):
     # ceiling; AIMD will still halve on real capacity errors, so this self-corrects.
     start = int(os.environ.get("N2A_START", str(par)))
     cfg = ClientConfig(
-        base_url=os.environ.get("N2A_BASE_URL", "http://127.0.0.1:8787/v1"),
-        api_key=os.environ.get("N2A_KEY", "sk-my-custom-key-12345"),
+        base_url=os.environ.get("N2A_BASE_URL", "http://127.0.0.1:8000/v1"),
+        api_key=os.environ.get("N2A_KEY", ""),
         account_count=acc,
         max_concurrency=par,
         start_concurrency=start,

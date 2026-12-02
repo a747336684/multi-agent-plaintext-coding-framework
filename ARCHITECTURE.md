@@ -1,6 +1,6 @@
 # Multi-Agent Coding Framework Architecture
 
-This document describes the current industrial-grade architecture of the framework. It is the high-level map for maintainers; operational commands and environment variables are documented in `OPERATIONS.md`, `CONFIG_FLAGS.md`, and `REPLAY_BENCH_GUIDE.md`.
+This document describes the current layered architecture of the framework. It is the high-level map for maintainers; operational commands and environment variables are documented in `OPERATIONS.md`, `CONFIG_FLAGS.md`, and `REPLAY_BENCH_GUIDE.md`.
 
 ## 1. Goal
 
