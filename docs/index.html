@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Agent Plaintext Coding Framework · 交互概览与全量实验数据</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: #101724;
+      --card: #151e2e;
+      --card-2: #1a2436;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hi: rgba(56, 189, 248, 0.45);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.12);
+      --emerald: #34d399;
+      --emerald-bg: rgba(52, 211, 153, 0.12);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.12);
+      --rose: #fb7185;
+      --rose-bg: rgba(251, 113, 133, 0.12);
+      --radius: 14px;
+      --font-sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(1000px 520px at 12% -8%, rgba(56, 189, 248, 0.11), transparent 60%),
+        radial-gradient(800px 460px at 88% 4%, rgba(52, 211, 153, 0.08), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: rgba(8, 12, 20, 0.75);
+      border: 1px solid var(--border);
+      padding: 0.1em 0.42em;
+      border-radius: 6px;
+      color: #e2e8f0;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(8, 12, 20, 0.86);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--emerald));
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-family: var(--font-sans);
+      transition: all 0.16s ease;
+    }
+    .btn:hover { border-color: rgba(148, 163, 184, 0.4); transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #2dd4bf);
+      color: #062133;
+      border-color: transparent;
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-ghost { background: transparent; color: var(--muted); }
+    .btn-ghost:hover { color: var(--text); }
+    .btn-sm { padding: 5px 11px; font-size: 0.8rem; border-radius: 8px; }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 22px 72px;
+    }
+
+    /* Hero */
+    .hero { padding: 42px 0 26px; }
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    .badge-neutral {
+      background: var(--surface);
+      color: var(--muted);
+      border-color: var(--border);
+    }
+    .hero h1 {
+      font-size: clamp(1.85rem, 3.5vw, 2.7rem);
+      line-height: 1.22;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+    .hero-sub {
+      max-width: 820px;
+      font-size: 1.01rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .role-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-bottom: 22px;
+    }
+    .role-strip strong { color: var(--text); }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 17px 18px;
+    }
+    .kpi-label { font-size: 0.81rem; color: var(--muted); margin-bottom: 4px; }
+    .kpi-num {
+      font-family: var(--font-mono);
+      font-size: 1.56rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .kpi-desc { font-size: 0.8rem; color: var(--dim); line-height: 1.45; }
+    .c-emerald { color: var(--emerald); }
+    .c-accent { color: var(--accent); }
+    .c-amber { color: var(--amber); }
+    .c-rose { color: var(--rose); }
+
+    /* Section Headers */
+    section { padding-top: 52px; }
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .sec-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+    .sec-title { font-size: 1.38rem; font-weight: 750; }
+    .sec-hint { font-size: 0.88rem; color: var(--muted); }
+
+    /* Interactive Demo 1: Control-Plane Replay Sandbox */
+    .demo-shell {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .demo-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .scenario-tabs, .dataset-tabs, .metric-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sc-btn, .ds-btn, .m-btn {
+      cursor: pointer;
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.83rem;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      transition: all 0.15s;
+    }
+    .sc-btn:hover, .ds-btn:hover, .m-btn:hover { color: var(--text); border-color: rgba(148, 163, 184, 0.35); }
+    .sc-btn.active, .ds-btn.active, .m-btn.active {
+      background: var(--accent-bg);
+      color: var(--accent);
+      border-color: var(--border-hi);
+    }
+    .demo-controls { display: flex; align-items: center; gap: 8px; }
+
+    .demo-body {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 320px;
+    }
+    .step-rail {
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(8, 12, 20, 0.35);
+    }
+    .step-pill {
+      cursor: pointer;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      transition: all 0.15s;
+    }
+    .step-pill:hover { background: rgba(255, 255, 255, 0.03); color: var(--text); }
+    .step-pill.active {
+      background: var(--card-2);
+      border-color: var(--border-hi);
+      color: var(--text);
+    }
+    .step-pill-k {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+    .step-pill-t { font-weight: 700; font-size: 0.88rem; }
+
+    .stage-pane {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .stage-head h3 { font-size: 1.06rem; }
+    .status-chip {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .chip-warn { background: var(--rose-bg); color: var(--rose); border: 1px solid rgba(251,113,133,0.3); }
+    .chip-ok { background: var(--emerald-bg); color: var(--emerald); border: 1px solid rgba(52,211,153,0.3); }
+    .chip-info { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
+
+    .terminal-box {
+      background: #060910;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.81rem;
+      line-height: 1.56;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+    .compare-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .cmp-card {
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(8, 12, 20, 0.5);
+      font-size: 0.83rem;
+    }
+    .cmp-card strong { display: block; margin-bottom: 3px; font-size: 0.81rem; }
+    .cmp-old strong { color: var(--rose); }
+    .cmp-new strong { color: var(--emerald); }
+
+    /* Full Experiment Lab */
+    .lab-shell {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .lab-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .lab-content {
+      padding: 20px;
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .chart-panel {
+      background: rgba(8, 12, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .chart-legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .leg-item { display: flex; align-items: center; gap: 6px; }
+    .leg-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+    .inspector-panel {
+      background: rgba(8, 12, 20, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .insp-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+    .insp-title {
+      font-size: 1.04rem;
+      font-weight: 750;
+      margin-bottom: 8px;
+    }
+    .insp-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .im-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .im-k { font-size: 0.72rem; color: var(--dim); }
+    .im-v { font-family: var(--font-mono); font-size: 0.96rem; font-weight: 700; color: var(--text); }
+    .insp-note {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      line-height: 1.55;
+    }
+    .insp-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--dim);
+    }
+
+    /* Expandable Raw Batch Table */
+    .raw-toggle-bar {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .data-table-wrap {
+      margin-top: 12px;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(8, 12, 20, 0.5);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td {
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.77rem;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.active-row td { background: rgba(56, 189, 248, 0.08); }
+    tr:hover td { background: rgba(255, 255, 255, 0.025); cursor: pointer; }
+    .num { font-family: var(--font-mono); text-align: right; white-space: nowrap; }
+
+    /* 3 Curiosity Hooks */
+    .hooks-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .hook-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .hook-k {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--amber);
+      margin-bottom: 5px;
+    }
+    .hook-card h3 { font-size: 0.98rem; line-height: 1.45; margin-bottom: 7px; }
+    .hook-card p { font-size: 0.85rem; color: var(--muted); }
+
+    /* Bottom CTA */
+    .cta-box {
+      margin-top: 44px;
+      background: linear-gradient(135deg, rgba(21, 30, 46, 0.96), rgba(16, 23, 36, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 16px;
+      padding: 24px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .cta-box h2 { font-size: 1.22rem; margin-bottom: 5px; }
+    .cta-box p { font-size: 0.89rem; color: var(--muted); max-width: 580px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 13, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 80;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      max-width: 520px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border-hi);
+      border-radius: 16px;
+      padding: 22px 24px;
+    }
+    .modal h3 { font-size: 1.08rem; margin-bottom: 8px; }
+    .modal p { font-size: 0.88rem; color: var(--muted); margin-bottom: 12px; }
+    .modal pre {
+      background: #060910;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      overflow-x: auto;
+      margin-bottom: 14px;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--dim);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    @media (max-width: 980px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lab-grid, .demo-body, .hooks-grid { grid-template-columns: 1fr; }
+      .step-rail { border-right: none; border-bottom: 1px solid var(--border); flex-direction: row; overflow-x: auto; }
+      .step-pill { min-width: 165px; }
+      .compare-strip { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 580px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Multi-Agent Plaintext Coding Framework</span>
+      </div>
+      <div class="top-actions">
+        <a class="btn btn-ghost" href="#sandbox">控制面回放</a>
+        <a class="btn btn-ghost" href="#evolution">48 批全量数据曲线</a>
+        <button class="btn" data-link-target="github">GitHub 源码 ↗</button>
+        <button class="btn btn-primary" data-link-target="notion">Notion 深度复盘 ↗</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. Hero -->
+    <section class="hero" style="padding-top:40px;">
+      <div class="hero-top-row">
+        <span class="badge">multi-agent-plaintext-coding-framework</span>
+        <span class="badge badge-neutral">2026.07 · 25 天工程探索</span>
+        <span class="badge badge-neutral">无原生 Function Calling / 无采样温度控制</span>
+        <span class="badge badge-neutral">48 批实测档案</span>
+      </div>
+      <h1>没有 Tool Call，也能让多个 AI 协作写完多模块代码工程吗？</h1>
+      <p class="hero-sub">
+        在只提供纯文本补全、系统提示词被拍平且限流的受限推理环境里，我搭建了一套<strong>外围控制面框架</strong>（影子沙盒 + 原子回滚 + 静态预检门禁），通过 48 批对照与压测验证外部工程约束能把 AI 编程的稳定性推到多高。
+      </p>
+
+      <div class="role-strip">
+        <strong>角色与构建方式（AI-Native Builder）：</strong>
+        独立负责问题定义、控制面架构设计、评测基准制定及压测日志归因；编码实现以 <strong>Claude Opus 4.8 与刚发布不久的 Opus 5</strong> 为主力，并在关键版本同时对比 <strong>GPT-5.6 sol、Gemini 3.1 Pro、Grok 4.7</strong> 改出的版本，每轮择优留存迭代。
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">高难基准 · 任务级完成率</div>
+          <div class="kpi-num c-emerald">32.1% → 68.7%</div>
+          <div class="kpi-desc">同套 7 attempts / 15 failures 预算下，<code>miniagents</code> 从 Test 3（26/81）升至 v18（68/99）</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">目标工程 · 零冲突写入</div>
+          <div class="kpi-num c-accent">24 / 33 <span style="font-size:0.96rem;font-weight:600;">(72.7%)</span></div>
+          <div class="kpi-desc">文字 RPG 游戏《灰烬之路：序章》（含战斗/剧情/背包/存档）：277 个变更集、410 次校验写入、0 合并冲突</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">小工程 · 调用成本收敛</div>
+          <div class="kpi-num c-amber">294 → 80 次</div>
+          <div class="kpi-desc"><code>pytoolbox</code> 7 批压测将失败行从 35 压到 8，协议遵守 41/41（3 轮 100% 全通）</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">坦诚边界 · 整轮全通率</div>
+          <div class="kpi-num c-rose">0 / 8 整轮全通</div>
+          <div class="kpi-desc">高难赛马仍卡在 1–2 个尾部契约深坑，证明纯外围控制面存在客观上限</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Interactive Sandbox Replay -->
+    <section id="sandbox">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">Interactive Replay · 10 秒体验控制面机制</div>
+          <h2 class="sec-title">控制面到底怎么管住纯文本模型的？选个真实剧本点一下</h2>
+        </div>
+        <div class="sec-hint">还原压测日志里的 3 类高频故障，对比“裸奔”与“控制面拦截”的区别</div>
+      </div>
+
+      <div class="demo-shell">
+        <div class="demo-bar">
+          <div class="scenario-tabs" id="scenarioTabs"></div>
+          <div class="demo-controls">
+            <button class="btn btn-sm" id="btnPrevStep">上一步</button>
+            <button class="btn btn-sm btn-primary" id="btnAutoPlay">▶ 自动播放剧本</button>
+            <button class="btn btn-sm" id="btnNextStep">下一步</button>
+          </div>
+        </div>
+
+        <div class="demo-body">
+          <div class="step-rail" id="stepRail"></div>
+          <div class="stage-pane" id="stagePane"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Complete 48-Batch Experiment Lab -->
+    <section id="evolution">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">Full Telemetry Explorer · 48 批全量测试曲线</div>
+          <h2 class="sec-title">全部实验进步曲线与每轮实测明细（点击曲线节点可逐批查看）</h2>
+        </div>
+        <div class="sec-hint">完整收录早期小工程 7 批 + 模块消融 14 组 A/B + 高难基准 &amp; 三路赛马 26 批 + 《灰烬之路》验收</div>
+      </div>
+
+      <div class="lab-shell">
+        <div class="lab-header">
+          <div class="dataset-tabs" id="datasetTabs"></div>
+          <div class="metric-pills" id="metricPills"></div>
+        </div>
+
+        <div class="lab-content">
+          <div class="lab-grid">
+            <div class="chart-panel">
+              <div class="chart-legend" id="chartLegend"></div>
+              <div id="mainChart"></div>
+            </div>
+            <div class="inspector-panel" id="inspectorPanel"></div>
+          </div>
+
+          <div class="raw-toggle-bar">
+            <div style="font-size:0.84rem;color:var(--muted);" id="tableHint"></div>
+            <button class="btn btn-sm" id="btnToggleTable">收起 / 展开当前阶段全量数据表</button>
+          </div>
+          <div class="data-table-wrap" id="rawTableWrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Curiosity Hooks + CTA -->
+    <section id="hooks">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">Deep Dive in Notion · 详细归因留给深度阅读</div>
+          <h2 class="sec-title">做完这 48 批测试，最反直觉的 3 个发现</h2>
+        </div>
+        <div class="sec-hint">完整日志回放、设计取舍与全部方法论细节放在 Notion 深度页</div>
+      </div>
+
+      <div class="hooks-grid">
+        <article class="hook-card">
+          <div class="hook-k">发现 01 · 别猜原因</div>
+          <h3>完成率跌到 32.1%，92.8% 失败居然只是漏复制了 1 个隐藏目录</h3>
+          <p>第一反应以为是新版本把逻辑改废了，逐条翻完 138 条失败事件才发现，影子工作区过滤规则误跳过了 <code>.n2a</code> 目录。</p>
+        </article>
+
+        <article class="hook-card">
+          <div class="hook-k">发现 02 · 别死磕格式</div>
+          <h3>回放 413 条原始输出：以为模型乱写格式，结果硬格式错只有 6 次</h3>
+          <p>真正拖垮成功率的是 59 次逻辑打回与跨模块接口错调，这才果断把精力从改格式提示词转向静态门禁与失败记忆。</p>
+        </article>
+
+        <article class="hook-card">
+          <div class="hook-k">发现 03 · 敢做减法</div>
+          <h3>锁死 7 次重试上限三路赛马，并在半路砍掉万行级“完美大重写”</h3>
+          <p>堆复杂多规划器的分支（Variant 3）只跑到 34.8% 即淘汰；搁置大重写方案转做小步微创，才保住 20 天每天都有可跑版本。</p>
+        </article>
+      </div>
+
+      <div class="cta-box">
+        <div>
+          <h2>想看完整取证推理、或去 GitHub 抽查源代码？</h2>
+          <p>本页展示交互回放与 48 批完整实验轨迹；详细的架构决策与反直觉复盘见 Notion 深度页，源码与评测脚本见 GitHub 仓库。</p>
+        </div>
+        <div class="top-actions">
+          <button class="btn" data-link-target="github">GitHub 仓库（源码与评测）↗</button>
+          <button class="btn btn-primary" data-link-target="notion">打开 Notion 深度复盘页 ↗</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>Multi-Agent Plaintext Coding Framework · 交互概览与实验数据页</div>
+      <div>HTML 展示交互机制与全量曲线 · 深度复盘见 Notion · 源码验真见 GitHub</div>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="linkModal">
+    <div class="modal">
+      <h3 id="modalTitle">外链待绑定</h3>
+      <p>部署上线前，把 HTML 源码顶部的 <code>EXTERNAL_LINKS</code> 换成你的真实链接即可直接跳转：</p>
+      <pre id="modalCode"></pre>
+      <div style="display:flex;justify-content:flex-end;">
+        <button class="btn btn-primary" id="btnCloseModal">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EXTERNAL_LINKS = {
+      notion: "",
+      github: "https://github.com/a747336684/multi-agent-plaintext-coding-framework"
+    };
+    const GITHUB_BLOB = EXTERNAL_LINKS.github + "/blob/main/";
+
+    // ---------------- 1. Interactive Replay Sandbox ----------------
+    const scenarios = [
+      {
+        id: "l06",
+        tab: "剧本 1：静态门禁拦下“假替身”（v18）",
+        steps: [
+          {
+            k: "STEP 01",
+            t: "Coder 输出纯文本补丁",
+            chip: ["info", "纯文本协议解析"],
+            files: ["agents.py", "orchestrator.py"],
+            title: "Coder 在没有 Tool Call 的情况下提交 FILE: 代码块",
+            log:
+`FILE: tests/test_orchestrator_retry.py
+class DummyMessage:
+    def __init__(self, sender):   # ← 缺了真实 Message 的必填参数
+        self.sender = sender
+
+def test_retry_preserves_queue():
+    factory = MessageFactory()    # ← 误把模块级单例实例当成类来调用`,
+            oldNote: "没有外围检查时：直接交给昂贵的 Reviewer 大模型看，或者跑 pytest 才炸出一堆莫名其妙报错。",
+            newNote: "控制面做法：先锁在影子沙盒，不急着调大模型评审，直接进本地静态检查流水线。"
+          },
+          {
+            k: "STEP 02",
+            t: "L0.5 + L0.6 秒级静态拦截",
+            chip: ["warn", "0 Token 本地拦截"],
+            files: ["static_selfcheck.py", "interfaces.py"],
+            title: "static_selfcheck.py 在跑测试前 0.2 秒抓住两处硬伤",
+            log:
+`[L0.5 接口调用预检] FAIL: tests/test_orchestrator_retry.py:7
+  → 'MessageFactory' 是模块级实例（非类），不可直接加括号实例化调用。
+[L0.6 自洽性检查]   FAIL: tests/test_orchestrator_retry.py:2
+  → 检测到自造替身 DummyMessage 缺少冻结契约的必填字段；请改用真实对象。`,
+            oldNote: "旧版痛点：这类自造假替身与单例误调用曾占到某轮失败事件的 60%（67 次），反复烧光重试预算。",
+            newNote: "新版效果：不花 1 次额外评审调用，直接把精确到行号和原因的纠偏提示写回下一轮输入。"
+          },
+          {
+            k: "STEP 03",
+            t: "修复记忆注入 + 重试通过",
+            chip: ["ok", "测试全绿 · 合并回主干"],
+            files: ["context_broker.py", "quality_gates.py"],
+            title: "携带精确反馈重做一轮，通过 L1/L2 后原子合并",
+            log:
+`[Context Broker] 注入 frozen_interfaces (2跳传递签名) + 上轮 L0.6 报错
+[Coder step1]    改用 PATCH: 移除 DummyMessage，直接调用真实 MessageFactory
+[Quality Gates]  L0 ✓  L0.5 ✓  L0.6 ✓  L1(14 passed) ✓  L2(contract green) ✓
+[Shadow Merge]   ChangeSet #184 合并完成，主干工作区保持零冲突`,
+            oldNote: "如果没有跨轮修复记忆：模型下一轮大概率原封不动再交一遍同一段错代码。",
+            newNote: "结果：v18 汇合版本将高难基准的任务完成率从 50.5% 推升至 68.7%。"
+          }
+        ]
+      },
+      {
+        id: "shadow",
+        tab: "剧本 2：影子沙盒 + 原子回滚（P2/v13）",
+        steps: [
+          {
+            k: "STEP 01",
+            t: "写入隔离进影子工作区",
+            chip: ["info", "ChangeSet 事务开启"],
+            files: ["tools.py", "changeset.py"],
+            title: "任务修改不碰真实代码目录，先在 .n2a_shadow/ 里落盘",
+            log:
+`[Shadow Workspace] 创建隔离副本 .n2a_shadow/T6/
+[Shadow Include]   显式保留只读 .n2a 回归测试集（修复早期漏复制隐患）
+[Coder]            PATCH: miniagents/scheduler.py (替换 18 行调度逻辑)`,
+            oldNote: "早期直接改主目录：任务写到一半崩溃或改坏公共模块，后续任务全部跟着连环报错。",
+            newNote: "影子隔离：就算这轮把代码改得稀巴烂，主工作区里的任何文件都完好无损。"
+          },
+          {
+            k: "STEP 02",
+            t: "L2 影响面回归测试报警",
+            chip: ["warn", "触发整组快照回滚"],
+            files: ["impact_graph.py", "quality_gates.py"],
+            title: "本任务测试虽然绿了，但 L2 门禁抓到打破上游契约",
+            log:
+`[L1 本任务单测]    PASSED (6/6)
+[L2 影响面测试门]  FAILED: tests/contract/test_behavior_scheduler.py::test_clock_advancement
+[ChangeSet]        状态标记 rolled_back，影子目录还原至修改前快照`,
+            oldNote: "只测当前文件的问题：局部测试全绿就放行，结果把之前写好的模块静默改坏。",
+            newNote: "控制面兜底：通过 ImpactGraph 自动跑关联契约测试，一旦破坏立刻整组回滚并提取失败源码。"
+          },
+          {
+            k: "STEP 03",
+            t: "按契约源码修补后安全合并",
+            chip: ["ok", "410 次写入零冲突"],
+            files: ["failure_classifier.py", "context_index.py"],
+            title: "把打破的契约源码喂给下一轮，验证全绿后原子合入",
+            log:
+`[Failure Classifier] 归因：L2 contract 违例，注入只读契约断言源码
+[Coder step1]        按冻结契约补齐时钟推进逻辑
+[Quality Gates]      L1 PASSED · L2 PASSED · Reviewer APPROVED
+[Shadow Merge]       原子合入主干（《灰烬之路》277 个变更集、410 次写入 0 冲突）`,
+            oldNote: "旧版只会提示‘你打破了契约’却不给看契约源码，导致同一任务空转十几次。",
+            newNote: "新版把只读契约断言摊在 Coder 面前，确保只改实现去满足契约、禁止私改测试。"
+          }
+        ]
+      },
+      {
+        id: "race",
+        tab: "剧本 3：多模型择优 + 固定预算赛马",
+        steps: [
+          {
+            k: "STEP 01",
+            t: "同一份失败日志交给多模型",
+            chip: ["info", "锁死 7 attempts / 15 failures"],
+            files: ["stress_runner.py", "ab_compare.py"],
+            title: "不许靠加预算作弊，让不同模型针对同一份日志各自出补丁",
+            log:
+`[Optimizer 铁律] 禁止调大 MAX_ATTEMPTS=7 与 max_failures=15
+[主力开发]       Claude Opus 4.8 / Opus 5 负责主线架构与核心方案
+[同台对比]       GPT-5.6 sol · Gemini 3.1 Pro · Grok 4.7 并行输出修改版本`,
+            oldNote: "单模型盲调：容易陷入单一思路死胡同，或者靠放宽重试次数营造虚假提升。",
+            newNote: "多模型赛马：在同一批 8 轮并发压力测试下直接拿任务完成率说话。"
+          },
+          {
+            k: "STEP 02",
+            t: "3 路并行分支淘汰低效方案",
+            chip: ["warn", "Variant 3 (34.8%) 淘汰"],
+            files: ["repair_memory.py", "verify_v19.py"],
+            title: "堆复杂多规划器不如吃透失败日志做微创拦截",
+            log:
+`Variant 3 (agent_v2-2, 多规划器+大预算)  → 最高 34.8% (23/66)  [07-23 淘汰]
+Variant 1 (agent_v2, 不可变配方+台账)    → 稳步爬升至 64.7% (66/102)
+Variant 2 (agent_v2-1, 聚类取证+静态门禁) → 冲上阶段最高 68.7% (68/99)`,
+            oldNote: "只靠直觉选方案：很容易留下听起来高大上（多规划器协同）但实际低效的复杂设计。",
+            newNote: "只留跑得最好的那一版接力进入下一轮迭代，同时果断砍掉过重的万行重写蓝图。"
+          },
+          {
+            k: "STEP 03",
+            t: "诚实面对外围上限，切换模型跑目标工程",
+            chip: ["ok", "《灰烬之路》24/33 完成"],
+            files: ["run.py", "FINAL_STATE.md"],
+            title: "看懂“68.7% 任务率 vs 0/8 整轮全通”，及时停止内耗",
+            log:
+`[诊断信号] 框架诊断事件已压低，剩余 1–2 个尾部深坑卡在跨模块语义对齐
+[决策转折] 停止在框架细枝末节打补丁 → 放宽生产预算 + 切换解耦强模型组合
+[实战试跑] 33 任务文字 RPG 游戏《灰烬之路：序章》→ 完成 24/33 (72.7%) · 1 阻塞 · 0 冲突`,
+            oldNote: "只看平均分容易误判：以为再改几行代码就能 100% 通关，结果陷入边际递减。",
+            newNote: "合理收手：把沉淀好的控制面拿去验证真实多模块项目，清楚界定能力边界。"
+          }
+        ]
+      }
+    ];
+
+    // ---------------- 2. Full 47-Batch Verified Telemetry ----------------
+    // Dataset A: miniagents 13 chronological checkpoints (covering Test 1, Test 2-abort, Test 2, Test 3, 9 race batches [22 archives], + Ash Road)
+    const racePoints = [
+      {
+        id: "t1", short: "Test 1\n07-21", title: "v13 Test 1（miniagents 3轮摸底）",
+        date: "2026-07-21 15:08", rounds: "3 轮",
+        v1: null, v2: null, v3: null, base: 38.1,
+        v1Info: "—", v2Info: "—", v3Info: "—",
+        baseInfo: "16 done · 38.1% (初始口径 41.0%)",
+        calls: "281 次", fails: "0/3 整轮", elapsed: "3,246s (54m)",
+        what: "v13 首次高压摸底，暴露出重规划拆出测试边界错误（non_atomic_test_boundary），当天即发修复补丁。"
+      },
+      {
+        id: "t2a", short: "T2中止\n21:05", title: "v13 Test 2 启动中止（配置/初始化故障）",
+        date: "2026-07-21 21:05", rounds: "8 轮",
+        v1: null, v2: null, v3: null, base: 0.0,
+        v1Info: "—", v2Info: "—", v3Info: "—",
+        baseInfo: "0 / 92 (0.0%)",
+        calls: "8 次", fails: "8 行", elapsed: "284s (4.7m)",
+        what: "8 轮并发启动瞬间触发初始化失败（仅 8 次调用即全部中止），排查修复后于 11 分钟后重跑 Test 2。"
+      },
+      {
+        id: "t2", short: "Test 2\n21:16", title: "v13 Test 2（success_first 基准）",
+        date: "2026-07-21 21:16", rounds: "8 轮",
+        v1: null, v2: null, v3: null, base: 47.9,
+        v1Info: "—", v2Info: "—", v3Info: "—",
+        baseInfo: "58 / 121 (47.9% · 初始口径 58.0%)",
+        calls: "1,244 次", fails: "117 行", elapsed: "26,517s (7.4h)",
+        what: "对 413 条原始输出做全量取证：硬格式错仅 6 次，主因是 59 次 Reviewer 打回与 43+43 次构造缺口跳过。"
+      },
+      {
+        id: "t3", short: "Test 3\n07-22", title: "v13 Test 3（single 统一基线）",
+        date: "2026-07-22 12:04", rounds: "8 轮",
+        v1: 32.1, v2: 32.1, v3: 32.1, base: 32.1,
+        v1Info: "同源基线 26/81 (32.1%)", v2Info: "同源基线 26/81 (32.1%)", v3Info: "同源基线 26/81 (32.1%)",
+        baseInfo: "26 / 81 (32.1% · 10 阻塞)",
+        calls: "975 次", fails: "35 行", elapsed: "17,039s (4.7h)",
+        what: "归因发现 128/138 失败源于影子工作区漏复制 .n2a 隐藏目录，83/225 次 Broker 调用重复；随后分出 3 路赛马。"
+      },
+      {
+        id: "r1", short: "赛马1(1轮)\n17:26", title: "赛马第 1 批（早期分支小样本摸底）",
+        date: "2026-07-22 17:26", rounds: "1 / 2 / 3 轮（小样本）",
+        v1: 46.2, v2: 31.8, v3: 21.9, base: null,
+        v1Info: "6/13 (46.2% · 1轮 · 115调用)", v2Info: "7/22 (31.8% · 2轮 · 184调用)", v3Info: "7/32 (21.9% · 3轮 · 271调用)",
+        baseInfo: "—",
+        calls: "V1 115 / V2 184 / V3 271", fails: "15 / 16 / 28", elapsed: "2.3k / 3.3k / 6.9k s",
+        what: "以 round_004（6/13）为靶子展开三路独立优化；注：本批 V1 仅跑 1 轮属小样本（后一批扩至 4 轮）。"
+      },
+      {
+        id: "r2", short: "赛马 2\n20:11", title: "赛马第 2 批（4 轮等规模对比）",
+        date: "2026-07-22 20:11", rounds: "4 轮",
+        v1: 21.6, v2: 39.0, v3: 23.3, base: null,
+        v1Info: "8/37 (21.6% · 3阻塞 · 458调用)", v2Info: "16/41 (39.0% · 3阻塞 · 736调用)", v3Info: "10/43 (23.3% · 4阻塞 · 251调用)",
+        baseInfo: "—",
+        calls: "458 / 736 / 251", fails: "31 / 38 / 38", elapsed: "6.8k / 12.5k / 5.9k s",
+        what: "V2 的只读契约守护与 DAG 环修复率先见效升至 39.0%；V1 因不可变容器“打地鼠”掉至 21.6%。"
+      },
+      {
+        id: "r3", short: "赛马 3\n21:36", title: "赛马第 3 批（6 轮加压对比）",
+        date: "2026-07-22 21:36", rounds: "6 轮",
+        v1: 35.0, v2: 31.9, v3: 31.5, base: null,
+        v1Info: "21/60 (35.0% · 933调用)", v2Info: "22/69 (31.9% · 1464调用)", v3Info: "23/73 (31.5% · 992调用)",
+        baseInfo: "—",
+        calls: "933 / 1,464 / 992", fails: "59 / 75 / 70", elapsed: "19.1k / 23.7k / 18.4k s",
+        what: "V1 上线 8 规则不可变容器配方后反弹至 35.0%；V2 虽跑出 22 个完成但消耗高达 1,464 次调用。"
+      },
+      {
+        id: "r4", short: "赛马 4\n07-23", title: "赛马第 4 批（V3 告别战）",
+        date: "2026-07-23 15:10", rounds: "4 / 5 / 6 轮",
+        v1: 21.6, v2: 20.4, v3: 34.8, base: null,
+        v1Info: "8/37 (21.6% · 300调用)", v2Info: "10/49 (20.4% · 451调用)", v3Info: "23/66 (34.8% · 648调用)",
+        baseInfo: "—",
+        calls: "300 / 451 / 648", fails: "28 / 46 / 52", elapsed: "7.4k / 10.2k / 14.2k s",
+        what: "V3 (agent_v2-2, 多规划器+大预算) 最高仅止步 34.8% 后正式退役；后续集中主力打磨 V1 与 V2。"
+      },
+      {
+        id: "r5", short: "赛马 5\n19:56", title: "赛马第 5 批（双雄破 50% 门槛）",
+        date: "2026-07-23 19:56", rounds: "8 轮",
+        v1: 50.0, v2: 52.0, v3: null, base: null,
+        v1Info: "57/114 (50.0% · 925调用)", v2Info: "52/100 (52.0% · 1194调用)", v3Info: "已退役",
+        baseInfo: "—",
+        calls: "925 / 1,194", fails: "104 / 91", elapsed: "16.6k / 17.5k s",
+        what: "首次双路在 8 轮并发下均跨过 50%！V2 聚类分析锁定新瓶颈：T6 占 53% 失败（跨模块 API 误调）。"
+      },
+      {
+        id: "r6", short: "v16/17前\n09:53", title: "赛马第 6 批（07-25 上午前哨）",
+        date: "2026-07-25 09:53", rounds: "8 轮",
+        v1: 50.5, v2: 50.5, v3: null, base: null,
+        v1Info: "54/107 (50.5% · 1265调用)", v2Info: "55/109 (50.5% · 1248调用)", v3Info: "已退役",
+        baseInfo: "—",
+        calls: "1,265 / 1,248", fails: "101 / 100", elapsed: "17.8k / 18.2k s",
+        what: "两路均稳在 50.5%，但 V1 暴露出 T7 自造假替身 DummyMessage 占 60% 失败，直接催生 v18 L0.6 自检门。"
+      },
+      {
+        id: "r7", short: "v18 #1\n12:11", title: "赛马第 7 批（v16+v17+v18 汇合首秀）",
+        date: "2026-07-25 12:11", rounds: "8 轮",
+        v1: 58.8, v2: 68.7, v3: null, base: null,
+        v1Info: "60/102 (58.8% · 1028调用)", v2Info: "68/99 (68.7% · 1185调用)", v3Info: "已退役",
+        baseInfo: "—",
+        calls: "1,028 / 1,185", fails: "85 / 105", elapsed: "12.7k / 13.3k s",
+        what: "合入 L0.5+L0.6 静态门禁与 2 跳接口后，Variant 2 跑出赛马最高 68.7%（耗时压至 221m），但整轮仍 0/8 全通。"
+      },
+      {
+        id: "r8", short: "v18 #2\n14:15", title: "赛马第 8 批（v18 复测验证）",
+        date: "2026-07-25 14:15", rounds: "8 轮",
+        v1: 64.7, v2: 60.4, v3: null, base: null,
+        v1Info: "66/102 (64.7% · 1174调用)", v2Info: "67/111 (60.4% · 1085调用)", v3Info: "已退役",
+        baseInfo: "—",
+        calls: "1,174 / 1,085", fails: "106 / 111", elapsed: "13.4k / 13.8k s",
+        what: "Variant 1 跑出自身最高 64.7%，V2 也保持 60.4%（67/111），证实 v18 并非偶然波动；同时查出 21 起 finfo 崩溃。"
+      },
+      {
+        id: "r9", short: "v19\n22:23", title: "赛马第 9 批（v19 分化补丁）",
+        date: "2026-07-25 22:23", rounds: "8 轮",
+        v1: 55.2, v2: 50.5, v3: null, base: null,
+        v1Info: "58/105 (55.2% · 976调用)", v2Info: "54/107 (50.5% · 1070调用)", v3Info: "已退役",
+        baseInfo: "—",
+        calls: "976 / 1,070", fails: "101 / 108", elapsed: "13.6k / 14.3k s",
+        what: "两路各打补丁后均出现回落（部分改动未合入+固定预算重新分配），也标志着外围修补接近边际上限。"
+      },
+      {
+        id: "ash", short: "灰烬之路\n07-27", title: "生产试跑文字 RPG 游戏《灰烬之路：序章》（33 任务）",
+        date: "2026-07-26 ~ 07-30", rounds: "1 大轮 (33 任务)",
+        v1: null, v2: null, v3: null, base: 72.7,
+        v1Info: "主线 agent_v2 配置", v2Info: "—", v3Info: "—",
+        baseInfo: "24 / 33 (72.7% · 1 阻塞 · 0 冲突)",
+        calls: "277 变更集 / 410 写入", fails: "287 次门禁记录", elapsed: "跨日实跑",
+        what: "停止细枝末节微调，放宽尝试上限并启用解耦强模型组合跑文字 RPG 游戏（包含回合战斗、剧情门禁、背包装备、JSON 数据驱动与确定性存档回放），4/5 核心行为契约被回归测试完整覆盖。"
+      }
+    ];
+
+    // Dataset B: All 14 AB compare experiments (07-16 ~ 07-19)
+    const abRows = [
+      { id: "ab1", short: "07-16\n13:50", title: "P0 简单集：legacy vs floor", armA: "A_legacy", armB: "B_floor", r: 3, aDone: "21/21", bDone: "21/21", aRate: 100.0, bRate: 100.0, aFpr: 100.0, bFpr: 100.0, aComp: "3/3", bComp: "3/3", aCalls: 16.3, bCalls: 16.0, aRw: 3, bRw: 6, note: "基础冒烟：上下文地板未引入退化，调用略降（16.3→16.0）。" },
+      { id: "ab2", short: "07-16\n17:32", title: "P0 中等集：legacy vs floor", armA: "A_legacy", armB: "B_floor", r: 3, aDone: "17/27", bDone: "19/27", aRate: 63.0, bRate: 70.4, aFpr: 76.5, bFpr: 79.0, aComp: "0/3", bComp: "0/3", aCalls: 31.3, bCalls: 31.3, aRw: 41, bRw: 47, note: "同等调用成本（31.3次）下，确定性上下文地板让完成率提升 +7.4pp。" },
+      { id: "ab3", short: "07-16\n22:30", title: "P1 初测：floor vs +classifier", armA: "A_floor", armB: "B_classifier", r: 3, aDone: "16/27", bDone: "16/27", aRate: 59.3, bRate: 59.3, aFpr: 81.2, bFpr: 93.8, aComp: "0/3", bComp: "0/3", aCalls: 24.0, bCalls: 24.0, aRw: 28, bRw: 35, note: "失败分类器让首次通过率（First Pass Rate）从 81.2% 跃升至 93.8%。" },
+      { id: "ab4", short: "07-17\n10:21", title: "P1 复测：floor vs +classifier", armA: "A_floor", armB: "B_classifier", r: 3, aDone: "20/27", bDone: "20/27", aRate: 74.1, bRate: 74.1, aFpr: 85.0, bFpr: 90.0, aComp: "0/3", bComp: "0/3", aCalls: 26.0, bCalls: 24.3, aRw: 31, bRw: 32, note: "再次验证：首次通过率 85%→90%，同时平均调用从 26.0 降至 24.3。" },
+      { id: "ab5", short: "07-17\n15:33", title: "P2 小轮：classifier vs +changeset", armA: "A_classifier", armB: "B_classifier_cs", r: 3, aDone: "19/27", bDone: "19/27", aRate: 70.4, bRate: 70.4, aFpr: 84.2, bFpr: 84.2, aComp: "0/3", bComp: "0/3", aCalls: 26.0, bCalls: 26.3, aRw: 30, bRw: 28, note: "3 轮小样本持平，随后扩大到 8 轮并发对比。" },
+      { id: "ab6", short: "07-17\n22:07", title: "P2 8轮：classifier vs +changeset", armA: "A_classifier", armB: "B_classifier_cs", r: 8, aDone: "54/72", bDone: "55/72", aRate: 75.0, bRate: 76.4, aFpr: 83.3, bFpr: 83.6, aComp: "0/8", bComp: "0/8", aCalls: 30.8, bCalls: 32.5, aRw: 103, bRw: 110, note: "PATCH 原子补丁 + 同日晚间合入的内存/CPU 进程树看门狗，完成率升至 76.4%。" },
+      { id: "ab7", short: "07-18\n00:38", title: "P3 8轮：+cs vs +quality_gates", armA: "A_classifier_cs", armB: "B_classifier_cs_qg", r: 8, aDone: "55/72", bDone: "56/72", aRate: 76.4, bRate: 77.8, aFpr: 83.6, bFpr: 75.0, aComp: "0/8", bComp: "0/8", aCalls: 29.1, bCalls: 32.2, aRw: 107, bRw: 110, note: "上线 ImpactGraph 与 L0–L3 影响面门禁，完成率达到 77.8%（同时挡下更多隐性回归）。" },
+      { id: "ab8", short: "07-18\n15:43", title: "P4 8轮：+qg vs +interfaces", armA: "A_classifier_cs_qg", armB: "B_classifier_cs_qg_if", r: 8, aDone: "53/72", bDone: "53/72", aRate: 73.6, bRate: 73.6, aFpr: 79.2, bFpr: 79.2, aComp: "0/8", bComp: "1/8", aCalls: 33.8, bCalls: 36.9, aRw: 154, bRw: 144, note: "P4 接口冻结让 B 组首次跑出 1/8 整轮收敛！interface 失败降 13 次，抓出 12 次契约回归。" },
+      { id: "ab9", short: "07-18\n19:04", title: "P5 12轮：+qg vs +if+replanner", armA: "A_classifier_cs_qg", armB: "B_classifier_cs_qg_if_rp", r: 12, aDone: "85/108", bDone: "81/143", aRate: 78.7, bRate: 56.6, aFpr: 77.6, bFpr: 91.4, aComp: "0/12", bComp: "1/12", aCalls: 35.5, bCalls: 44.8, aRw: 228, bRw: 260, note: "Replanner 把卡死大任务拆出更多子任务（分母 108→143），首次通过率 91.4% 且拿到 1/12 整轮收敛。" },
+      { id: "ab10", short: "07-18\n22:01", title: "P5 10轮：+qg vs +if+replanner", armA: "A_classifier_cs_qg", armB: "B_classifier_cs_qg_if_rp", r: 10, aDone: "71/90", bDone: "80/120", aRate: 78.9, bRate: 66.7, aFpr: 77.5, bFpr: 83.8, aComp: "0/10", bComp: "1/10", aCalls: 35.6, bCalls: 50.5, aRw: 207, bRw: 316, note: "绝对完成数从 71 增至 80，B 组拿到 1/10 整轮收敛（A 组仍 0/10）。" },
+      { id: "ab11", short: "07-19\n10:54", title: "P5 10轮：+if vs +replanner (组1)", armA: "A_classifier_cs_qg_if", armB: "B_classifier_cs_qg_if_rp", r: 10, aDone: "64/90", bDone: "84/136", aRate: 71.1, bRate: 61.8, aFpr: 75.0, bFpr: 64.3, aComp: "0/10", bComp: "2/10", aCalls: 46.2, bCalls: 62.0, note: "单独对比 Replanner：绝对完成任务 64→84，整轮全通达到 2/10。" },
+      { id: "ab12", short: "07-19\n13:53", title: "P5 10轮：+if vs +replanner (组2)", armA: "A_classifier_cs_qg_if", armB: "B_classifier_cs_qg_if_rp", r: 10, aDone: "69/90", bDone: "71/124", aRate: 76.7, bRate: 57.3, aFpr: 78.3, bFpr: 69.0, aComp: "1/10", bComp: "1/10", aCalls: 41.5, bCalls: 61.7, note: "A/B 各自跑通 1/10 整轮；过度拆分带来的调用膨胀（41.5→61.7）促使后续限制重规划阈值。" },
+      { id: "ab13", short: "07-19\n17:16", title: "P6 10轮高难：+rp vs +broker (组1)", armA: "A_..._if_rp", armB: "B_..._if_rp_broker", r: 10, aDone: "60/132", bDone: "62/121", aRate: 45.5, bRate: 51.2, aFpr: 68.3, bFpr: 66.1, aComp: "0/10", bComp: "0/10", aCalls: 74.7, bCalls: 91.2, note: "加难集上，Context Broker + EXPLORE 将完成率提升 +5.7pp，返工事件从 397 降至 355。" },
+      { id: "ab14", short: "07-19\n23:22", title: "P6 10轮高难：+rp vs +broker (组2)", armA: "A_..._if_rp", armB: "B_..._if_rp_broker", r: 10, aDone: "46/120", bDone: "56/130", aRate: 38.3, bRate: 43.1, aFpr: 71.7, bFpr: 66.1, aComp: "0/10", bComp: "0/10", aCalls: 61.9, bCalls: 103.0, note: "完成率再高出 +4.8pp，返工事件从 379 降至 310；同时暴露出调用开销大增，推动后续去重缓存。" }
+    ];
+
+    // Dataset C: Early 7 pytoolbox stress runs (07-14 ~ 07-15)
+    const earlyRows = [
+      { id: "e1", short: "07-14\n15:07", title: "早期压测 #1（pytoolbox 初版）", ok: "3/3", done: "31/33", rate: 93.9, calls: 294, fails: 35, sec: 2459.3, note: "第 2 轮出现 1 项阻塞，全轮消耗高达 294 次调用、35 次失败。" },
+      { id: "e2", short: "07-14\n16:59", title: "早期压测 #2（动作别名与解析修补）", ok: "3/3", done: "33/33", rate: 100.0, calls: 233, fails: 15, sec: 1632.2, note: "3 轮 11/11 全完成，失败从 35 降至 15，调用从 294 降至 233。" },
+      { id: "e3", short: "07-14\n20:02", title: "早期压测 #3（测试失败跳过 Reviewer）", ok: "3/3", done: "33/33", rate: 100.0, calls: 170, fails: 10, sec: 2831.7, note: "测试没过直接退回修改、省掉多余评审调用，调用降至 170、失败降至 10。" },
+      { id: "e4", short: "07-14\n22:56", title: "早期压测 #4（并发与协议压力验证）", ok: "3/3", done: "33/33", rate: 100.0, calls: 223, fails: 26, sec: 3319.9, note: "继续稳定 3/3 全通，同时暴露模型在无声明时容易触发角色漂移拒答。" },
+      { id: "e5", short: "07-15\n00:38", title: "早期压测 #5（模板格式化崩溃）", ok: "0/3", done: "0/33", rate: 0.0, calls: 44, fails: 45, sec: 2556.8, note: "提示词字符串花括号未转义引发 Invalid format specifier 异常，3 轮全部熔断。" },
+      { id: "e6", short: "07-15\n11:03", title: "早期压测 #6（修复格式化，1 轮空任务）", ok: "2/3", done: "19/22", rate: 86.4, calls: 100, fails: 24, sec: 2727.4, note: "第 1 轮 Planner 产出空任务板；第 2/3 轮共完成 19/22。" },
+      { id: "e7", short: "07-15\n13:21", title: "早期压测 #7（FILE: 协议 + 顶部反拒答定型）", ok: "3/3", done: "33/33", rate: 100.0, calls: 80, fails: 8, sec: 1973.8, note: "3 轮全通且仅用 80 次调用、8 次失败；41/41 遵守 FILE: 协议、0 次拒答！" }
+    ];
+
+    let curScIdx = 0, curStepIdx = 0, autoTimer = null;
+    let curDataset = "race";   // 'race' | 'ab' | 'early'
+    let curAbMetric = "rate";  // 'rate' | 'fpr' | 'calls'
+    let curIdx = 10;           // default highlight v18 #1 (68.7%)
+    let showRawTable = true;
+
+    function stopAuto() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        document.getElementById("btnAutoPlay").textContent = "▶ 自动播放剧本";
+      }
+    }
+
+    function renderSandbox() {
+      const sc = scenarios[curScIdx];
+      const st = sc.steps[curStepIdx];
+      document.getElementById("scenarioTabs").innerHTML = scenarios.map((s, idx) => `
+        <button class="sc-btn ${idx === curScIdx ? "active" : ""}" data-sc="${idx}">${s.tab}</button>
+      `).join("");
+      document.getElementById("stepRail").innerHTML = sc.steps.map((step, idx) => `
+        <button class="step-pill ${idx === curStepIdx ? "active" : ""}" data-st="${idx}">
+          <div class="step-pill-k">${step.k}</div>
+          <div class="step-pill-t">${step.t}</div>
+        </button>
+      `).join("");
+      const chipCls = st.chip[0] === "warn" ? "chip-warn" : st.chip[0] === "ok" ? "chip-ok" : "chip-info";
+      const fileLinks = (st.files || []).map(fn => `<a class="btn btn-sm" style="padding:3px 9px;font-size:0.74rem;font-family:var(--font-mono);" href="${GITHUB_BLOB}${fn}" target="_blank" rel="noopener noreferrer">源码 ${fn} ↗</a>`).join("");
+      document.getElementById("stagePane").innerHTML = `
+        <div class="stage-head">
+          <h3>${st.title}</h3>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            ${fileLinks}
+            <span class="status-chip ${chipCls}">${st.chip[1]}</span>
+          </div>
+        </div>
+        <pre class="terminal-box">${st.log}</pre>
+        <div class="compare-strip">
+          <div class="cmp-card cmp-old"><strong>没有控制面时会怎样</strong>${st.oldNote}</div>
+          <div class="cmp-card cmp-new"><strong>加上这套控制面之后</strong>${st.newNote}</div>
+        </div>
+      `;
+      document.querySelectorAll(".sc-btn").forEach(b => b.addEventListener("click", () => {
+        stopAuto(); curScIdx = Number(b.dataset.sc); curStepIdx = 0; renderSandbox();
+      }));
+      document.querySelectorAll(".step-pill").forEach(b => b.addEventListener("click", () => {
+        stopAuto(); curStepIdx = Number(b.dataset.st); renderSandbox();
+      }));
+    }
+
+    document.getElementById("btnPrevStep").addEventListener("click", () => {
+      stopAuto();
+      const len = scenarios[curScIdx].steps.length;
+      curStepIdx = (curStepIdx - 1 + len) % len;
+      renderSandbox();
+    });
+    document.getElementById("btnNextStep").addEventListener("click", () => {
+      stopAuto();
+      const len = scenarios[curScIdx].steps.length;
+      curStepIdx = (curStepIdx + 1) % len;
+      renderSandbox();
+    });
+    document.getElementById("btnAutoPlay").addEventListener("click", () => {
+      if (autoTimer) { stopAuto(); return; }
+      document.getElementById("btnAutoPlay").textContent = "⏸ 暂停播放";
+      autoTimer = setInterval(() => {
+        const steps = scenarios[curScIdx].steps;
+        if (curStepIdx < steps.length - 1) curStepIdx += 1;
+        else { curScIdx = (curScIdx + 1) % scenarios.length; curStepIdx = 0; }
+        renderSandbox();
+      }, 2800);
+    });
+
+    // ---------------- 3. Full Lab Renderers ----------------
+    function renderLab() {
+      const dsTabs = [
+        { id: "race", label: "① 高难基准 & 三路赛马曲线 (26 批 + 灰烬之路)" },
+        { id: "ab", label: "② P0–P6 模块消融 A/B 对照 (14 组)" },
+        { id: "early", label: "③ 早期小工程协议收敛 (7 批 pytoolbox)" }
+      ];
+      document.getElementById("datasetTabs").innerHTML = dsTabs.map(t => `
+        <button class="ds-btn ${t.id === curDataset ? "active" : ""}" data-ds="${t.id}">${t.label}</button>
+      `).join("");
+
+      const metricArea = document.getElementById("metricPills");
+      if (curDataset === "ab") {
+        const ms = [
+          { id: "rate", label: "任务完成率 (%)" },
+          { id: "fpr", label: "首次通过率 (%)" },
+          { id: "calls", label: "均值 LLM 调用" }
+        ];
+        metricArea.innerHTML = ms.map(m => `
+          <button class="m-btn ${m.id === curAbMetric ? "active" : ""}" data-m="${m.id}">${m.label}</button>
+        `).join("");
+        metricArea.querySelectorAll(".m-btn").forEach(b => b.addEventListener("click", () => {
+          curAbMetric = b.dataset.m; renderLab();
+        }));
+      } else {
+        metricArea.innerHTML = `<span style="font-size:0.8rem;color:var(--dim);">提示：点击图表上任意节点或下方表格行，可切换详情</span>`;
+      }
+
+      document.querySelectorAll(".ds-btn").forEach(b => b.addEventListener("click", () => {
+        curDataset = b.dataset.ds;
+        curIdx = curDataset === "race" ? 10 : curDataset === "ab" ? 7 : 6;
+        renderLab();
+      }));
+
+      if (curDataset === "race") renderRaceLab();
+      else if (curDataset === "ab") renderAbLab();
+      else renderEarlyLab();
+    }
+
+    function renderRaceLab() {
+      const N = racePoints.length;
+      if (curIdx >= N) curIdx = 10;
+      document.getElementById("chartLegend").innerHTML = `
+        <div class="leg-item"><span class="leg-dot" style="background:#38bdf8"></span>Variant 1 (<code>agent_v2</code>)</div>
+        <div class="leg-item"><span class="leg-dot" style="background:#34d399"></span>Variant 2 (<code>agent_v2-1</code>)</div>
+        <div class="leg-item"><span class="leg-dot" style="background:#fb7185"></span>Variant 3 (<code>agent_v2-2</code>，07-23 淘汰)</div>
+        <div class="leg-item"><span class="leg-dot" style="background:#fbbf24"></span>基线 / 《灰烬之路》试跑</div>
+      `;
+
+      const W = 740, H = 295, padL = 42, padR = 26, padT = 26, padB = 50;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xPos = i => padL + (i / (N - 1)) * plotW;
+      const yPos = v => padT + (1 - v / 82) * plotH;
+
+      const buildLine = key => {
+        let d = "";
+        racePoints.forEach((p, i) => {
+          if (p[key] !== null) d += (d === "" ? "M " : " L ") + `${xPos(i).toFixed(1)} ${yPos(p[key]).toFixed(1)}`;
+        });
+        return d;
+      };
+
+      const grids = [0, 20, 40, 60, 80].map(v => `
+        <line x1="${padL}" y1="${yPos(v)}" x2="${W - padR}" y2="${yPos(v)}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="4 4" />
+        <text x="${padL - 8}" y="${yPos(v) + 4}" text-anchor="end" fill="#64748b" font-size="10.5" font-family="monospace">${v}%</text>
+      `).join("");
+
+      const colHighlight = `<rect x="${xPos(curIdx) - 18}" y="${padT - 8}" width="36" height="${plotH + 14}" rx="8" fill="rgba(56,189,248,0.09)" stroke="rgba(56,189,248,0.28)" />`;
+
+      const xLabels = racePoints.map((p, i) => {
+        const lines = p.short.split("\n");
+        const active = i === curIdx;
+        return `
+          <g class="pt-hit" data-i="${i}" style="cursor:pointer;">
+            <text x="${xPos(i)}" y="${H - 22}" text-anchor="middle" fill="${active ? "#f8fafc" : "#94a3b8"}" font-size="10" font-weight="${active ? 700 : 400}">${lines[0]}</text>
+            <text x="${xPos(i)}" y="${H - 8}" text-anchor="middle" fill="${active ? "#38bdf8" : "#64748b"}" font-size="9.5" font-family="monospace">${lines[1]}</text>
+          </g>
+        `;
+      }).join("");
+
+      const dotsFor = (key, color, dy) => racePoints.map((p, i) => {
+        if (p[key] === null) return "";
+        const x = xPos(i), y = yPos(p[key]);
+        const active = i === curIdx;
+        const showTxt = active || (key === "v2" && p[key] === 68.7) || (key === "v1" && p[key] === 64.7) || (key === "v3" && p[key] === 34.8) || (key === "base" && (p[key] === 47.9 || p[key] === 32.1 || p[key] === 72.7));
+        return `
+          <circle cx="${x}" cy="${y}" r="${active ? 6 : 4}" fill="${color}" stroke="#080c14" stroke-width="1.5" style="pointer-events:none;" />
+          ${showTxt ? `<text x="${x}" y="${y + dy}" text-anchor="middle" fill="${color}" font-size="10.5" font-weight="700" font-family="monospace" style="pointer-events:none;">${p[key]}%</text>` : ""}
+        `;
+      }).join("");
+
+      const hitCols = racePoints.map((p, i) => `
+        <rect class="pt-hit" data-i="${i}" x="${xPos(i) - 22}" y="${padT - 10}" width="44" height="${plotH + 50}" fill="transparent" style="cursor:pointer;" />
+      `).join("");
+
+      const baseLineD = [0, 1, 2, 3].map((idx, k) => `${k === 0 ? "M" : "L"} ${xPos(idx).toFixed(1)} ${yPos(racePoints[idx].base).toFixed(1)}`).join(" ");
+      const finalBridgeD = `M ${xPos(12).toFixed(1)} ${yPos(racePoints[12].v1).toFixed(1)} L ${xPos(13).toFixed(1)} ${yPos(racePoints[13].base).toFixed(1)}`;
+
+      document.getElementById("mainChart").innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:620px;display:block;">
+          ${grids}
+          ${colHighlight}
+          <path d="${baseLineD}" fill="none" stroke="rgba(251,191,36,0.55)" stroke-width="2" stroke-dasharray="4 3" />
+          <path d="${finalBridgeD}" fill="none" stroke="rgba(251,191,36,0.6)" stroke-width="2" stroke-dasharray="4 4" />
+          <text x="${((xPos(12) + xPos(13)) / 2 - 4).toFixed(1)}" y="${(yPos(55.2) + 14).toFixed(1)}" text-anchor="middle" fill="#fbbf24" font-size="8.5">调预算+换模型</text>
+          <path d="${buildLine('v3')}" fill="none" stroke="#fb7185" stroke-width="2" stroke-dasharray="5 3" />
+          <path d="${buildLine('v1')}" fill="none" stroke="#38bdf8" stroke-width="2.5" />
+          <path d="${buildLine('v2')}" fill="none" stroke="#34d399" stroke-width="2.7" />
+          ${dotsFor('v3', '#fb7185', 15)}
+          ${dotsFor('v1', '#38bdf8', -9)}
+          ${dotsFor('v2', '#34d399', -9)}
+          ${dotsFor('base', '#fbbf24', -9)}
+          ${xLabels}
+          ${hitCols}
+        </svg>
+      `;
+
+      const cur = racePoints[curIdx];
+      document.getElementById("inspectorPanel").innerHTML = `
+        <div>
+          <div class="insp-kicker">${cur.date} · ${cur.rounds}</div>
+          <div class="insp-title">${cur.title}</div>
+          <div class="insp-metrics">
+            <div class="im-box"><div class="im-k">Variant 1 (v2)</div><div class="im-v c-accent" style="font-size:0.86rem;">${cur.v1 !== null ? cur.v1Info : (cur.base !== null ? cur.v1Info : "—")}</div></div>
+            <div class="im-box"><div class="im-k">Variant 2 (v2-1)</div><div class="im-v c-emerald" style="font-size:0.86rem;">${cur.v2 !== null ? cur.v2Info : "—"}</div></div>
+            <div class="im-box"><div class="im-k">调用次数 / 失败 / 耗时</div><div class="im-v" style="font-size:0.82rem;">${cur.calls}<br/><span style="color:var(--muted);font-weight:400;">失败 ${cur.fails} · ${cur.elapsed}</span></div></div>
+            <div class="im-box"><div class="im-k">V3 / 基线对照</div><div class="im-v" style="font-size:0.82rem;">${cur.base !== null ? cur.baseInfo : cur.v3Info}</div></div>
+          </div>
+          <div class="insp-note"><strong>本批详细表现与归因：</strong><br/>${cur.what}</div>
+        </div>
+        <div class="insp-nav">
+          <span>第 ${curIdx + 1} / ${N} 个时间截面</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm" id="btnPrevNode">← 上一批</button>
+            <button class="btn btn-sm" id="btnNextNode">下一批 →</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("tableHint").textContent = "下表包含全部 14 个时间截面（覆盖 26 批 miniagents 压测压缩包 + 1 批《灰烬之路》生产验证），点击任意行可同步高亮曲线节点";
+      const wrap = document.getElementById("rawTableWrap");
+      wrap.style.display = showRawTable ? "block" : "none";
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>时间截面</th>
+              <th>阶段 / 轮数</th>
+              <th class="num">基线 / 目标</th>
+              <th class="num">Variant 1</th>
+              <th class="num">Variant 2</th>
+              <th class="num">Variant 3</th>
+              <th class="num">调用次数</th>
+              <th>核心归因</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${racePoints.map((p, i) => `
+              <tr class="${i === curIdx ? "active-row" : ""}" data-row="${i}">
+                <td><strong>${p.short.replace("\n", " ")}</strong></td>
+                <td>${p.rounds}</td>
+                <td class="num">${p.baseInfo}</td>
+                <td class="num c-accent">${p.v1Info}</td>
+                <td class="num c-emerald">${p.v2Info}</td>
+                <td class="num c-rose">${p.v3Info}</td>
+                <td class="num">${p.calls}</td>
+                <td style="color:var(--muted);max-width:340px;">${p.what}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+      bindLabClicks(N);
+    }
+
+    function renderAbLab() {
+      const N = abRows.length;
+      if (curIdx >= N) curIdx = 7;
+
+      const labelMap = {
+        rate: ["Arm A 完成率 (%)", "Arm B 完成率 (%)", 110, "%"],
+        fpr: ["Arm A 首次通过率 (%)", "Arm B 首次通过率 (%)", 110, "%"],
+        calls: ["Arm A 均值调用", "Arm B 均值调用", 115, ""]
+      };
+      const [legA, legB, maxY, unit] = labelMap[curAbMetric];
+
+      document.getElementById("chartLegend").innerHTML = `
+        <div class="leg-item"><span class="leg-dot" style="background:#64748b"></span>${legA}</div>
+        <div class="leg-item"><span class="leg-dot" style="background:#38bdf8"></span>${legB}</div>
+        <span style="color:var(--dim);">（注：ab9–14 起难度加压且开启重规划拆子任务，分母扩大）</span>
+      `;
+
+      const W = 740, H = 285, padL = 42, padR = 16, padT = 22, padB = 46;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const grpW = plotW / N;
+      const barW = Math.min(16, grpW * 0.34);
+      const yPos = v => padT + (1 - v / maxY) * plotH;
+
+      const bars = abRows.map((d, i) => {
+        const cx = padL + i * grpW + grpW / 2;
+        const valA = curAbMetric === "rate" ? d.aRate : curAbMetric === "fpr" ? d.aFpr : d.aCalls;
+        const valB = curAbMetric === "rate" ? d.bRate : curAbMetric === "fpr" ? d.bFpr : d.bCalls;
+        const hA = yPos(0) - yPos(valA), hB = yPos(0) - yPos(valB);
+        const active = i === curIdx;
+        const bHasFull = !d.bComp.startsWith("0/") && i > 0;
+        const topY = Math.min(yPos(valA), yPos(valB));
+        return `
+          <g class="pt-hit" data-i="${i}" style="cursor:pointer;">
+            ${active ? `<rect x="${cx - grpW*0.46}" y="${padT - 6}" width="${grpW*0.92}" height="${plotH + 12}" rx="6" fill="rgba(56,189,248,0.1)" stroke="rgba(56,189,248,0.3)" />` : ""}
+            <rect x="${cx - barW - 1.5}" y="${yPos(valA)}" width="${barW}" height="${hA}" rx="3" fill="#64748b" />
+            <rect x="${cx + 1.5}" y="${yPos(valB)}" width="${barW}" height="${hB}" rx="3" fill="#38bdf8" />
+            ${bHasFull && !active ? `<text x="${cx}" y="${topY - 5}" text-anchor="middle" fill="#34d399" font-size="8.5" font-weight="700" font-family="monospace">★${d.bComp}</text>` : ""}
+            ${active ? `
+              <text x="${cx - barW/2 - 1.5}" y="${yPos(valA) - 5}" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-family="monospace">${valA}${unit}</text>
+              <text x="${cx + barW/2 + 1.5}" y="${yPos(valB) - 5}" text-anchor="middle" fill="#38bdf8" font-size="9.5" font-weight="700" font-family="monospace">${valB}${unit}</text>
+            ` : ""}
+            <text x="${cx}" y="${H - 22}" text-anchor="middle" fill="${active ? "#f8fafc" : "#94a3b8"}" font-size="9">AB${i + 1}</text>
+            <text x="${cx}" y="${H - 9}" text-anchor="middle" fill="${active ? "#38bdf8" : "#64748b"}" font-size="8.5" font-family="monospace">${d.short.split("\n")[0]}</text>
+          </g>
+        `;
+      }).join("");
+
+      document.getElementById("mainChart").innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:620px;display:block;">
+          <line x1="${padL}" y1="${yPos(0)}" x2="${W - padR}" y2="${yPos(0)}" stroke="rgba(148,163,184,0.22)" />
+          <line x1="${padL}" y1="${yPos(50)}" x2="${W - padR}" y2="${yPos(50)}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="4 4" />
+          <line x1="${padL}" y1="${yPos(100)}" x2="${W - padR}" y2="${yPos(100)}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="4 4" />
+          <text x="${padL - 8}" y="${yPos(50) + 4}" text-anchor="end" fill="#64748b" font-size="10" font-family="monospace">50${unit}</text>
+          <text x="${padL - 8}" y="${yPos(100) + 4}" text-anchor="end" fill="#64748b" font-size="10" font-family="monospace">100${unit}</text>
+          ${bars}
+        </svg>
+      `;
+
+      const cur = abRows[curIdx];
+      document.getElementById("inspectorPanel").innerHTML = `
+        <div>
+          <div class="insp-kicker">AB #${curIdx + 1} · ${cur.short.replace("\n", " ")} · ${cur.r} 轮</div>
+          <div class="insp-title">${cur.title}</div>
+          <div class="insp-metrics">
+            <div class="im-box"><div class="im-k">${cur.armA}</div><div class="im-v">${cur.aDone} (${cur.aRate}%)</div></div>
+            <div class="im-box"><div class="im-k">${cur.armB}</div><div class="im-v c-accent">${cur.bDone} (${cur.bRate}%)</div></div>
+            <div class="im-box"><div class="im-k">整轮全通 / 首次通过</div><div class="im-v" style="font-size:0.84rem;">${cur.aComp} → <span class="c-emerald">${cur.bComp}</span><br/>FPR: ${cur.aFpr}% → ${cur.bFpr}%</div></div>
+            <div class="im-box"><div class="im-k">均值调用 / 返工事件</div><div class="im-v" style="font-size:0.84rem;">调用: ${cur.aCalls} → ${cur.bCalls}<br/>返工: ${cur.aRw} → ${cur.bRw}</div></div>
+          </div>
+          <div class="insp-note"><strong>消融实验结论：</strong><br/>${cur.note}</div>
+        </div>
+        <div class="insp-nav">
+          <span>第 ${curIdx + 1} / ${N} 组 A/B 对照</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm" id="btnPrevNode">← 上一组</button>
+            <button class="btn btn-sm" id="btnNextNode">下一组 →</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("tableHint").textContent = "下表包含全部 14 组 P0–P6 模块消融 A/B 实验原始指标（另有 1 次根目录提前中止未计入），点击行可定位柱状图";
+      const wrap = document.getElementById("rawTableWrap");
+      wrap.style.display = showRawTable ? "block" : "none";
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>时间</th>
+              <th>实验对照</th>
+              <th class="num">Arm A 完成</th>
+              <th class="num">Arm B 完成</th>
+              <th class="num">整轮全通</th>
+              <th class="num">首次通过率</th>
+              <th class="num">均值调用</th>
+              <th>核心结论</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${abRows.map((d, i) => `
+              <tr class="${i === curIdx ? "active-row" : ""}" data-row="${i}">
+                <td class="num">AB${i + 1}</td>
+                <td class="num">${d.short.replace("\n", " ")}</td>
+                <td><strong>${d.title}</strong></td>
+                <td class="num">${d.aDone} (${d.aRate}%)</td>
+                <td class="num c-accent">${d.bDone} (${d.bRate}%)</td>
+                <td class="num">${d.aComp} / ${d.bComp}</td>
+                <td class="num">${d.aFpr}% / ${d.bFpr}%</td>
+                <td class="num">${d.aCalls} / ${d.bCalls}</td>
+                <td style="color:var(--muted);max-width:300px;">${d.note}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+      bindLabClicks(N);
+    }
+
+    function renderEarlyLab() {
+      const N = earlyRows.length;
+      if (curIdx >= N) curIdx = 6;
+      document.getElementById("chartLegend").innerHTML = `
+        <div class="leg-item"><span class="leg-dot" style="background:#38bdf8"></span>3 轮总 LLM 调用次数（越低越省，左轴 0–320）</div>
+        <div class="leg-item"><span class="leg-dot" style="background:#34d399"></span>任务完成率（%，右轴 0–100%）</div>
+        <div class="leg-item"><span class="leg-dot" style="background:#fb7185"></span>失败行数</div>
+      `;
+
+      const W = 740, H = 280, padL = 46, padR = 46, padT = 26, padB = 48;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xPos = i => padL + (i / (N - 1)) * plotW;
+      const yCalls = v => padT + (1 - v / 320) * plotH;
+      const yRate = v => padT + (1 - v / 110) * plotH;
+
+      const callsPath = earlyRows.map((d, i) => `${i === 0 ? "M" : "L"} ${xPos(i).toFixed(1)} ${yCalls(d.calls).toFixed(1)}`).join(" ");
+      const ratePath = earlyRows.map((d, i) => `${i === 0 ? "M" : "L"} ${xPos(i).toFixed(1)} ${yRate(d.rate).toFixed(1)}`).join(" ");
+
+      const items = earlyRows.map((d, i) => {
+        const x = xPos(i), yc = yCalls(d.calls), yr = yRate(d.rate);
+        const active = i === curIdx;
+        const lines = d.short.split("\n");
+        const callsDy = yc <= yr ? -10 : 15;
+        const rateDy = yr < yc ? -10 : (d.rate === 0 ? -9 : 15);
+        return `
+          <g class="pt-hit" data-i="${i}" style="cursor:pointer;">
+            ${active ? `<rect x="${x - 24}" y="${padT - 8}" width="48" height="${plotH + 14}" rx="8" fill="rgba(56,189,248,0.09)" stroke="rgba(56,189,248,0.3)" />` : ""}
+            <circle cx="${x}" cy="${yc}" r="${active ? 6 : 4.5}" fill="#38bdf8" stroke="#080c14" stroke-width="1.5" />
+            <text x="${x}" y="${yc + callsDy}" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700" font-family="monospace">${d.calls}次</text>
+            <circle cx="${x}" cy="${yr}" r="${active ? 6 : 4.5}" fill="#34d399" stroke="#080c14" stroke-width="1.5" />
+            <text x="${x}" y="${yr + rateDy}" text-anchor="middle" fill="#34d399" font-size="10" font-weight="700" font-family="monospace">${d.rate}%</text>
+            <text x="${x}" y="${H - 22}" text-anchor="middle" fill="${active ? "#f8fafc" : "#94a3b8"}" font-size="10">${lines[0]}</text>
+            <text x="${x}" y="${H - 8}" text-anchor="middle" fill="${active ? "#38bdf8" : "#64748b"}" font-size="9.5" font-family="monospace">${lines[1]}</text>
+          </g>
+        `;
+      }).join("");
+
+      document.getElementById("mainChart").innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:600px;display:block;">
+          <line x1="${padL}" y1="${yCalls(0)}" x2="${W - padR}" y2="${yCalls(0)}" stroke="rgba(148,163,184,0.22)" />
+          <line x1="${padL}" y1="${yCalls(160)}" x2="${W - padR}" y2="${yCalls(160)}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="4 4" />
+          <text x="${padL - 8}" y="${yCalls(160) + 4}" text-anchor="end" fill="#38bdf8" font-size="10" font-family="monospace">160次</text>
+          <text x="${padL - 8}" y="${yCalls(300) + 4}" text-anchor="end" fill="#38bdf8" font-size="10" font-family="monospace">300次</text>
+          <text x="${W - padR + 8}" y="${yRate(100) + 4}" text-anchor="start" fill="#34d399" font-size="10" font-family="monospace">100%</text>
+          <text x="${W - padR + 8}" y="${yRate(50) + 4}" text-anchor="start" fill="#34d399" font-size="10" font-family="monospace">50%</text>
+          <path d="${callsPath}" fill="none" stroke="#38bdf8" stroke-width="2.5" />
+          <path d="${ratePath}" fill="none" stroke="#34d399" stroke-width="2.3" stroke-dasharray="5 3" />
+          ${items}
+        </svg>
+      `;
+
+      const cur = earlyRows[curIdx];
+      document.getElementById("inspectorPanel").innerHTML = `
+        <div>
+          <div class="insp-kicker">早期压测 #${curIdx + 1} · ${cur.short.replace("\n", " ")}</div>
+          <div class="insp-title">${cur.title}</div>
+          <div class="insp-metrics">
+            <div class="im-box"><div class="im-k">完成度 / 整轮</div><div class="im-v c-emerald">${cur.done} (${cur.rate}%) · ${cur.ok}</div></div>
+            <div class="im-box"><div class="im-k">3 轮总调用数</div><div class="im-v c-accent">${cur.calls} 次</div></div>
+            <div class="im-box"><div class="im-k">失败次数</div><div class="im-v c-rose">${cur.fails} 次</div></div>
+            <div class="im-box"><div class="im-k">总耗时</div><div class="im-v">${cur.sec.toLocaleString()}s</div></div>
+          </div>
+          <div class="insp-note"><strong>阶段变化与发现：</strong><br/>${cur.note}</div>
+        </div>
+        <div class="insp-nav">
+          <span>第 ${curIdx + 1} / ${N} 批早期压测</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm" id="btnPrevNode">← 上一批</button>
+            <button class="btn btn-sm" id="btnNextNode">下一批 →</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("tableHint").textContent = "下表为 Phase 1 协议定型期（pytoolbox 11 任务 × 3 轮）全部 7 批压测档案";
+      const wrap = document.getElementById("rawTableWrap");
+      wrap.style.display = showRawTable ? "block" : "none";
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>压测时间</th>
+              <th>节点说明</th>
+              <th class="num">完整轮数</th>
+              <th class="num">完成任务</th>
+              <th class="num">完成率</th>
+              <th class="num">LLM 调用</th>
+              <th class="num">失败数</th>
+              <th class="num">耗时 (s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${earlyRows.map((d, i) => `
+              <tr class="${i === curIdx ? "active-row" : ""}" data-row="${i}">
+                <td class="num">#${i + 1}</td>
+                <td class="num">${d.short.replace("\n", " ")}</td>
+                <td><strong>${d.title}</strong><div style="color:var(--muted);font-size:0.78rem;">${d.note}</div></td>
+                <td class="num">${d.ok}</td>
+                <td class="num">${d.done}</td>
+                <td class="num c-emerald">${d.rate.toFixed(1)}%</td>
+                <td class="num c-accent">${d.calls}</td>
+                <td class="num c-rose">${d.fails}</td>
+                <td class="num">${d.sec.toLocaleString()}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+      bindLabClicks(N);
+    }
+
+    function bindLabClicks(N) {
+      document.querySelectorAll(".pt-hit").forEach(el => el.addEventListener("click", () => {
+        curIdx = Number(el.dataset.i); renderLab();
+      }));
+      document.querySelectorAll("[data-row]").forEach(tr => tr.addEventListener("click", () => {
+        curIdx = Number(tr.dataset.row); renderLab();
+      }));
+      const prevBtn = document.getElementById("btnPrevNode");
+      const nextBtn = document.getElementById("btnNextNode");
+      if (prevBtn) prevBtn.addEventListener("click", () => { curIdx = (curIdx - 1 + N) % N; renderLab(); });
+      if (nextBtn) nextBtn.addEventListener("click", () => { curIdx = (curIdx + 1) % N; renderLab(); });
+    }
+
+    document.getElementById("btnToggleTable").addEventListener("click", () => {
+      showRawTable = !showRawTable;
+      document.getElementById("rawTableWrap").style.display = showRawTable ? "block" : "none";
+    });
+
+    // External link modal
+    const modal = document.getElementById("linkModal");
+    document.querySelectorAll("[data-link-target]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.linkTarget;
+        const url = (EXTERNAL_LINKS[key] || "").trim();
+        if (url) { window.open(url, "_blank", "noopener,noreferrer"); return; }
+        document.getElementById("modalTitle").textContent = key === "notion" ? "绑定你的 Notion 深度复盘页链接" : "绑定你的 GitHub 仓库链接";
+        document.getElementById("modalCode").textContent =
+`const EXTERNAL_LINKS = {
+  notion: "https://notion.so/你的页面链接",
+  github: "https://github.com/你的用户名/仓库名"
+};`;
+        modal.classList.add("open");
+      });
+    });
+    document.getElementById("btnCloseModal").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+
+    renderSandbox();
+    renderLab();
+  </script>
+</body>
+</html>
