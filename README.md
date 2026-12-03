@@ -1,7 +1,7 @@
 # Multi-Agent Plaintext Coding Framework (`v19`)
 
-> **面向受限纯文本 / 无原生 Function Calling 接口的多智能体协作编码控制框架**  
-> An experimental multi-agent coding control plane engineered for **pure-text / non-tool-calling OpenAI-compatible LLM endpoints**.
+> **面向受限纯文本 / 无原生 Function Calling 接口的多智能体编码 Agent Harness 与控制框架**  
+> An experimental multi-agent coding harness & control plane engineered for **pure-text / non-tool-calling OpenAI-compatible LLM endpoints**.
 
 - **在线交互概览**：[https://a747336684.github.io/multi-agent-plaintext-coding-framework/](https://a747336684.github.io/multi-agent-plaintext-coding-framework/)
 - **完整思考与实验复盘**：`[Notion 深度复盘页链接（待补充）]`
@@ -10,7 +10,7 @@
 
 ## 为什么做这个实验（What "Tool-Free Pure-Text" Means）
 
-许多私有化部署、轻量开源模型或受限推理网关仅提供基础的 `/v1/chat/completions` 纯文本补全能力，不具备标准商用 API 的工具调用支持。本项目探索在以下四重物理限制下，靠外围控制面程序而非模型私有协议来完成多文件编码任务：
+许多私有化部署、轻量开源模型或受限推理网关仅提供基础的 `/v1/chat/completions` 纯文本补全能力，不具备标准商用 API 的工具调用支持。本项目探索在以下四重物理限制下，靠外围 **Agent Harness（执行与约束底座 / 控制面）** 而非模型私有协议来完成多文件编码任务：
 
 - **无原生 Function Calling / Tool Use**：上游不提供结构化 `tool_calls`，文件读写与测试命令由编排器在本地通过显式文本协议（`FILE:` / `PATCH:`）解析执行。
 - **无 Token 级结构化约束解码**：通过容错文本解析与语法预检回滚保障稳定落盘。
@@ -19,7 +19,7 @@
 
 ---
 
-## 核心控制面机制
+## 核心 Agent Harness 与控制面机制
 
 - **纯文本协议与事务补丁 (`agents.py`, `changeset.py`)**：新建文件采用 `FILE:` 整份写入，修改旧文件采用 `PATCH:`（`SEARCH/REPLACE`）局部替换并带快照回滚；`v19` 修复了目标文件尚未创建时仍强求 `PATCH` 的协议冲突。
 - **定向上下文治理 (`context_index.py`, `context_broker.py`, `failure_classifier.py`)**：以《世界规范》+ 冻结接口签名 + 直接依赖构建确定性地板；结合失败分类器只截取相关源码切片；`v19` 修复了 L2 影响门解析盲区、注入转红契约测试源码，并消除高 `attempts` 下的缓存饱和死循环。
@@ -60,7 +60,7 @@ python run.py
 
 ## 仓库结构概览
 
-- **入口与压测脚本**：`run.py`、`run_mock.py`、`n2a_client.py`、`stress_runner.py`、`ab_compare.py`
+- **入口与评测 Harness**：`run.py`、`run_mock.py`、`n2a_client.py`、`stress_runner.py`、`ab_compare.py`、`replay_bench.py`
 - **编排与任务状态**：`orchestrator.py`、`project.py`、`agents.py`、`tools.py`、`replanner.py`、`repair_memory.py`
 - **上下文与质量门禁**：`context_index.py`、`context_broker.py`、`failure_classifier.py`、`changeset.py`、`contracts_model.py`、`impact_graph.py`、`interfaces.py`、`quality_gates.py`、`static_selfcheck.py`、`metrics.py`、`replay_bench.py`
 - **工程与演进文档**：`ARCHITECTURE.md`、`OPERATIONS.md`、`CONFIG_FLAGS.md`、`REPLAY_BENCH_GUIDE.md`、`FINAL_STATE.md`、`OPTIMIZATION_REPORT_v16.md` ~ `v19.md`、`docs/`
