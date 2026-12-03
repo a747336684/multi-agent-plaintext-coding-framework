@@ -3,7 +3,7 @@
 > **面向受限纯文本 / 无原生 Function Calling 接口的多智能体协作编码控制框架**  
 > An experimental multi-agent coding control plane engineered for **pure-text / non-tool-calling OpenAI-compatible LLM endpoints**.
 
-- **在线交互概览**：`[在线交互页链接（待部署）]`
+- **在线交互概览**：[https://a747336684.github.io/multi-agent-plaintext-coding-framework/](https://a747336684.github.io/multi-agent-plaintext-coding-framework/)
 - **完整思考与实验复盘**：`[Notion 深度复盘页链接（待补充）]`
 
 ---
