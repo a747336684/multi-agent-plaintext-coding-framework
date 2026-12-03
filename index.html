@@ -683,7 +683,7 @@
       </div>
       <div class="top-actions">
         <a class="btn btn-ghost" href="#architecture">控制流架构</a>
-        <a class="btn btn-ghost" href="#sandbox">控制面回放</a>
+        <a class="btn btn-ghost" href="#sandbox">Harness 回放</a>
         <a class="btn btn-ghost" href="#evolution">48 批曲线</a>
         <button class="btn" data-link-target="github">GitHub 源码 ↗</button>
         <button class="btn btn-primary" data-link-target="notion">Notion 深度复盘 ↗</button>
@@ -700,15 +700,15 @@
         <span class="badge badge-neutral">无原生 Function Calling / 无采样温度控制</span>
         <span class="badge badge-neutral">48 批实测档案</span>
       </div>
-      <div class="hero-pos">一句话定位：面向受限纯文本 LLM 接口的多 Agent 确定性编码控制面（外围约束替代原生工具协议）</div>
+      <div class="hero-pos">一句话定位：面向受限纯文本 LLM 接口构建外围 Agent Harness（确定性编码控制底座）</div>
       <h1>没有 Tool Call，也能让多个 AI 协作写完多模块代码工程吗？</h1>
       <p class="hero-sub">
-        在只提供纯文本补全、系统提示词被拍平且限流的受限推理环境里，我搭建了一套<strong>外围控制面框架</strong>（影子沙盒 + 原子回滚 + 静态预检门禁），通过 48 批对照与压测验证外部工程约束能把 AI 编程的稳定性推到多高。
+        在只提供纯文本补全、系统提示词被拍平且限流的受限推理环境里，我搭建了一套<strong>外围 Agent Harness（编码执行与约束底座）</strong>（影子沙盒 + 原子回滚 + 静态预检门禁），通过 48 批对照与压测验证外部工程约束能把 AI 编程的稳定性推到多高。
       </p>
 
       <div class="role-strip">
         <strong>角色与构建方式（AI-Native Builder）：</strong>
-        独立负责问题定义、控制面架构设计、评测基准制定及压测日志归因；编码实现以 <strong>Claude Opus 4.8 与刚发布不久的 Opus 5</strong> 为主力，并在关键版本同时对比 <strong>GPT-5.6 sol、Gemini 3.1 Pro、Grok 4.7</strong> 改出的版本，每轮择优留存迭代。
+        独立负责问题定义、Agent Harness 架构设计、评测基准制定及压测日志归因；编码实现以 <strong>Claude Opus 4.8 与 Opus 5</strong> 为主力，并在关键版本同时对比 <strong>GPT-5.6 sol、Gemini 3.1 Pro、Grok 4.7</strong> 改出的版本，每轮择优留存迭代。
       </div>
 
       <div class="kpi-grid">
@@ -728,9 +728,9 @@
           <div class="kpi-desc"><code>pytoolbox</code> 7 批压测将失败次数从 35 压到 8，协议遵守 41/41（3 轮 100% 全通）</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">坦诚边界 · 整轮全通率</div>
+          <div class="kpi-label">坦诚边界 · Harness vs Model</div>
           <div class="kpi-num c-rose">0 / 8 整轮全通</div>
-          <div class="kpi-desc">高难赛马仍卡在 1–2 个尾部契约深坑，证明纯外围控制面存在客观上限</div>
+          <div class="kpi-desc">高难赛马仍卡在 1–2 个尾部契约深坑，证明纯外围 Harness 存在客观上限</div>
         </div>
       </div>
     </section>
@@ -814,10 +814,10 @@
     <section id="sandbox">
       <div class="sec-head">
         <div>
-          <div class="sec-tag">Interactive Replay · 10 秒体验控制面机制</div>
-          <h2 class="sec-title">控制面到底怎么管住纯文本模型的？选个真实剧本点一下</h2>
+          <div class="sec-tag">Interactive Replay · 10 秒体验 Agent Harness 机制</div>
+          <h2 class="sec-title">Agent Harness 到底怎么管住纯文本模型的？选个真实剧本点一下</h2>
         </div>
-        <div class="sec-hint">还原压测日志里的 3 类高频故障，对比“裸奔”与“控制面拦截”的区别</div>
+        <div class="sec-hint">还原压测日志里的 3 类高频故障，对比“无约束直出”与“Harness 拦截”的区别</div>
       </div>
 
       <div class="demo-shell">
@@ -958,7 +958,7 @@ class DummyMessage:
 def test_retry_preserves_queue():
     factory = MessageFactory()    # ← 误把模块级单例实例当成类来调用`,
             oldNote: "没有外围检查时：直接交给昂贵的 Reviewer 大模型看，或者跑 pytest 才炸出一堆莫名其妙报错。",
-            newNote: "控制面做法：先锁在影子沙盒，不急着调大模型评审，直接进本地静态检查流水线。"
+            newNote: "Harness 做法：先锁在影子沙盒，不急着调大模型评审，直接进本地静态检查流水线。"
           },
           {
             k: "STEP 02",
@@ -1018,7 +1018,7 @@ def test_retry_preserves_queue():
 [L2 影响面测试门]  FAILED: tests/contract/test_behavior_scheduler.py::test_clock_advancement
 [ChangeSet]        状态标记 rolled_back，影子目录还原至修改前快照`,
             oldNote: "只测当前文件的问题：局部测试全绿就放行，结果把之前写好的模块静默改坏。",
-            newNote: "控制面兜底：通过 ImpactGraph 自动跑关联契约测试，一旦破坏立刻整组回滚并提取失败源码。"
+            newNote: "Harness 兜底：通过 ImpactGraph 自动跑关联契约测试，一旦破坏立刻整组回滚并提取失败源码。"
           },
           {
             k: "STEP 03",
@@ -1077,7 +1077,7 @@ Variant 2 (agent_v2-1, 聚类取证+静态门禁) → 冲上阶段最高 68.7% (
 [决策转折] 停止在框架细枝末节打补丁 → 放宽生产预算 + 切换解耦强模型组合
 [实战试跑] 33 任务文字 RPG 游戏《灰烬之路：序章》→ 完成 24/33 (72.7%) · 1 阻塞 · 0 冲突`,
             oldNote: "只看平均分容易误判：以为再改几行代码就能 100% 通关，结果陷入边际递减。",
-            newNote: "合理收手：把沉淀好的控制面拿去验证真实多模块项目，清楚界定能力边界。"
+            newNote: "合理收手：把沉淀好的执行 Harness 拿去验证真实多模块项目，清楚界定能力边界。"
           }
         ]
       }
@@ -1286,8 +1286,8 @@ Variant 2 (agent_v2-1, 聚类取证+静态门禁) → 冲上阶段最高 68.7% (
         </div>
         <pre class="terminal-box">${st.log}</pre>
         <div class="compare-strip">
-          <div class="cmp-card cmp-old"><strong>没有控制面时会怎样</strong>${st.oldNote}</div>
-          <div class="cmp-card cmp-new"><strong>加上这套控制面之后</strong>${st.newNote}</div>
+          <div class="cmp-card cmp-old"><strong>没有外围 Harness 约束时会怎样</strong>${st.oldNote}</div>
+          <div class="cmp-card cmp-new"><strong>接入这套 Agent Harness 之后</strong>${st.newNote}</div>
         </div>
       `;
       document.querySelectorAll(".sc-btn").forEach(b => b.addEventListener("click", () => {
