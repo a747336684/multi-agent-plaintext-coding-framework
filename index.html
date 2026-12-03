@@ -154,9 +154,16 @@
       letter-spacing: -0.02em;
       margin-bottom: 14px;
     }
+    .hero-pos {
+      display: inline-block;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
     .hero-sub {
       max-width: 820px;
-      font-size: 1.01rem;
+      font-size: 0.98rem;
       color: var(--muted);
       margin-bottom: 20px;
     }
@@ -177,16 +184,18 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 14px;
     }
-    .kpi {
+    .kpi-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 17px 18px;
+      transition: border-color 0.16s ease;
     }
+    .kpi-card:hover { border-color: rgba(148, 163, 184, 0.35); }
     .kpi-label { font-size: 0.81rem; color: var(--muted); margin-bottom: 4px; }
     .kpi-num {
       font-family: var(--font-mono);
-      font-size: 1.56rem;
+      font-size: 1.52rem;
       font-weight: 800;
       margin-bottom: 4px;
     }
@@ -195,6 +204,86 @@
     .c-accent { color: var(--accent); }
     .c-amber { color: var(--amber); }
     .c-rose { color: var(--rose); }
+
+    /* Visual Architecture Diagram */
+    .arch-shell {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      overflow-x: auto;
+    }
+    .arch-flow {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(145px, 1fr));
+      gap: 12px;
+      align-items: stretch;
+      min-width: 900px;
+    }
+    .arch-node {
+      position: relative;
+      background: rgba(8, 12, 20, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 13px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .arch-node:hover { border-color: var(--border-hi); transform: translateY(-1px); }
+    .arch-node-gate { border-color: rgba(52, 211, 153, 0.35); background: rgba(16, 32, 34, 0.55); }
+    .arch-k {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .arch-node-gate .arch-k { color: var(--emerald); }
+    .arch-t { font-size: 0.92rem; font-weight: 750; color: var(--text); line-height: 1.3; }
+    .arch-d { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
+    .arch-file {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--dim);
+      text-decoration: none;
+      border-top: 1px solid var(--border);
+      padding-top: 7px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .arch-file:hover { color: var(--accent); }
+    .arch-loop {
+      margin-top: 12px;
+      min-width: 900px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .arch-loop-box {
+      background: rgba(8, 12, 20, 0.45);
+      border: 1px dashed rgba(251, 113, 133, 0.35);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.81rem;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .arch-loop-box.replan { border-color: rgba(251, 191, 36, 0.38); }
+    .arch-loop-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      background: var(--rose-bg);
+      color: var(--rose);
+    }
+    .arch-loop-box.replan .arch-loop-tag { background: var(--amber-bg); color: var(--amber); }
 
     /* Section Headers */
     section { padding-top: 52px; }
@@ -593,8 +682,9 @@
         <span>Multi-Agent Plaintext Coding Framework</span>
       </div>
       <div class="top-actions">
+        <a class="btn btn-ghost" href="#architecture">控制流架构</a>
         <a class="btn btn-ghost" href="#sandbox">控制面回放</a>
-        <a class="btn btn-ghost" href="#evolution">48 批全量数据曲线</a>
+        <a class="btn btn-ghost" href="#evolution">48 批曲线</a>
         <button class="btn" data-link-target="github">GitHub 源码 ↗</button>
         <button class="btn btn-primary" data-link-target="notion">Notion 深度复盘 ↗</button>
       </div>
@@ -610,6 +700,7 @@
         <span class="badge badge-neutral">无原生 Function Calling / 无采样温度控制</span>
         <span class="badge badge-neutral">48 批实测档案</span>
       </div>
+      <div class="hero-pos">一句话定位：面向受限纯文本 LLM 接口的多 Agent 确定性编码控制面（外围约束替代原生工具协议）</div>
       <h1>没有 Tool Call，也能让多个 AI 协作写完多模块代码工程吗？</h1>
       <p class="hero-sub">
         在只提供纯文本补全、系统提示词被拍平且限流的受限推理环境里，我搭建了一套<strong>外围控制面框架</strong>（影子沙盒 + 原子回滚 + 静态预检门禁），通过 48 批对照与压测验证外部工程约束能把 AI 编程的稳定性推到多高。
@@ -634,12 +725,87 @@
         <div class="kpi-card">
           <div class="kpi-label">小工程 · 调用成本收敛</div>
           <div class="kpi-num c-amber">294 → 80 次</div>
-          <div class="kpi-desc"><code>pytoolbox</code> 7 批压测将失败行从 35 压到 8，协议遵守 41/41（3 轮 100% 全通）</div>
+          <div class="kpi-desc"><code>pytoolbox</code> 7 批压测将失败次数从 35 压到 8，协议遵守 41/41（3 轮 100% 全通）</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">坦诚边界 · 整轮全通率</div>
           <div class="kpi-num c-rose">0 / 8 整轮全通</div>
           <div class="kpi-desc">高难赛马仍卡在 1–2 个尾部契约深坑，证明纯外围控制面存在客观上限</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. System Architecture Diagram -->
+    <section id="architecture">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">Control-Plane Architecture · 5 秒看懂运转闭环</div>
+          <h2 class="sec-title">确定性控制流全景：如何用外部程序管住无工具的纯文本模型</h2>
+        </div>
+        <div class="sec-hint">点击节点底部模块文件名，可直接跳转 GitHub 对应源码</div>
+      </div>
+
+      <div class="arch-shell">
+        <div class="arch-flow">
+          <div class="arch-node">
+            <div>
+              <div class="arch-k">01 · PLANNER →</div>
+              <div class="arch-t">世界规范与任务 DAG</div>
+              <div class="arch-d">编码前先冻结 <code>WORLD_SPEC</code> 与接口契约，三阶段审计避免拆出环形或模糊边界。</div>
+            </div>
+            <a class="arch-file" href="https://github.com/a747336684/multi-agent-plaintext-coding-framework/blob/main/agents.py" target="_blank" rel="noopener noreferrer"><span>agents.py</span><span>↗</span></a>
+          </div>
+          <div class="arch-node">
+            <div>
+              <div class="arch-k">02 · EXPLORER →</div>
+              <div class="arch-t">有限只读摸底</div>
+              <div class="arch-d">动手前先跑 1~2 轮受限读取动作，摸清跨文件引用关系再生成代码，干净首建自动跳过。</div>
+            </div>
+            <a class="arch-file" href="https://github.com/a747336684/multi-agent-plaintext-coding-framework/blob/main/orchestrator.py" target="_blank" rel="noopener noreferrer"><span>orchestrator.py</span><span>↗</span></a>
+          </div>
+          <div class="arch-node">
+            <div>
+              <div class="arch-k">03 · BROKER →</div>
+              <div class="arch-t">确定性地板 + 按需配料</div>
+              <div class="arch-d">强制注入冻结签名与直接依赖作为地板，再从 AST 菜单挑切片与历史教训，防窗口过载。</div>
+            </div>
+            <a class="arch-file" href="https://github.com/a747336684/multi-agent-plaintext-coding-framework/blob/main/context_broker.py" target="_blank" rel="noopener noreferrer"><span>context_broker.py</span><span>↗</span></a>
+          </div>
+          <div class="arch-node">
+            <div>
+              <div class="arch-k">04 · CODER →</div>
+              <div class="arch-t">影子沙盒 + 原子补丁</div>
+              <div class="arch-d">只在隔离 <code>.n2a_shadow/</code> 落盘，新建走 <code>FILE:</code>、改动走 <code>PATCH:</code>，由 <code>ChangeSet</code> 包裹快照。</div>
+            </div>
+            <a class="arch-file" href="https://github.com/a747336684/multi-agent-plaintext-coding-framework/blob/main/changeset.py" target="_blank" rel="noopener noreferrer"><span>changeset.py</span><span>↗</span></a>
+          </div>
+          <div class="arch-node arch-node-gate">
+            <div>
+              <div class="arch-k">05 · HARD GATES →</div>
+              <div class="arch-t">L0–L2 本地分层质检</div>
+              <div class="arch-d">依次过语法、L0.5 跨模块调用预检、L0.6 假替身拦截、L1 单测与 L2 影响面契约门。</div>
+            </div>
+            <a class="arch-file" href="https://github.com/a747336684/multi-agent-plaintext-coding-framework/blob/main/quality_gates.py" target="_blank" rel="noopener noreferrer"><span>quality_gates.py</span><span>↗</span></a>
+          </div>
+          <div class="arch-node">
+            <div>
+              <div class="arch-k">06 · REVIEW &amp; MERGE</div>
+              <div class="arch-t">评审放行与哈希合入</div>
+              <div class="arch-d">本地全绿后才调 Reviewer 做语义审计；通过后校验哈希串行合回主干工作区。</div>
+            </div>
+            <a class="arch-file" href="https://github.com/a747336684/multi-agent-plaintext-coding-framework/blob/main/interfaces.py" target="_blank" rel="noopener noreferrer"><span>interfaces.py</span><span>↗</span></a>
+          </div>
+        </div>
+
+        <div class="arch-loop">
+          <div class="arch-loop-box">
+            <span class="arch-loop-tag">↺ 失败回滚闭环</span>
+            <span>L0–L2 未通过或 Reviewer 打回 → <code>ChangeSet</code> 整组回滚 → <a href="https://github.com/a747336684/multi-agent-plaintext-coding-framework/blob/main/failure_classifier.py" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;">failure_classifier</a> 归因并注入 <code>repair_memory</code> 回到 Step 03</span>
+          </div>
+          <div class="arch-loop-box replan">
+            <span class="arch-loop-tag">⚡ 连续卡死重规划</span>
+            <span>单任务连续失败且非框架 crash → <a href="https://github.com/a747336684/multi-agent-plaintext-coding-framework/blob/main/replanner.py" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;">replanner.py</a> 局部拆细子任务与边界后重新入队</span>
+          </div>
         </div>
       </div>
     </section>
@@ -698,7 +864,7 @@
 
           <div class="raw-toggle-bar">
             <div style="font-size:0.84rem;color:var(--muted);" id="tableHint"></div>
-            <button class="btn btn-sm" id="btnToggleTable">收起 / 展开当前阶段全量数据表</button>
+            <button class="btn btn-sm" id="btnToggleTable">▼ 展开当前阶段实测明细表</button>
           </div>
           <div class="data-table-wrap" id="rawTableWrap"></div>
         </div>
@@ -917,7 +1083,7 @@ Variant 2 (agent_v2-1, 聚类取证+静态门禁) → 冲上阶段最高 68.7% (
       }
     ];
 
-    // ---------------- 2. Full 47-Batch Verified Telemetry ----------------
+    // ---------------- 2. Full 48-Batch Verified Telemetry ----------------
     // Dataset A: miniagents 13 chronological checkpoints (covering Test 1, Test 2-abort, Test 2, Test 3, 9 race batches [22 archives], + Ash Road)
     const racePoints = [
       {
@@ -935,7 +1101,7 @@ Variant 2 (agent_v2-1, 聚类取证+静态门禁) → 冲上阶段最高 68.7% (
         v1: null, v2: null, v3: null, base: 0.0,
         v1Info: "—", v2Info: "—", v3Info: "—",
         baseInfo: "0 / 92 (0.0%)",
-        calls: "8 次", fails: "8 行", elapsed: "284s (4.7m)",
+        calls: "8 次", fails: "8 条失败记录", elapsed: "284s (4.7m)",
         what: "8 轮并发启动瞬间触发初始化失败（仅 8 次调用即全部中止），排查修复后于 11 分钟后重跑 Test 2。"
       },
       {
@@ -944,7 +1110,7 @@ Variant 2 (agent_v2-1, 聚类取证+静态门禁) → 冲上阶段最高 68.7% (
         v1: null, v2: null, v3: null, base: 47.9,
         v1Info: "—", v2Info: "—", v3Info: "—",
         baseInfo: "58 / 121 (47.9% · 初始口径 58.0%)",
-        calls: "1,244 次", fails: "117 行", elapsed: "26,517s (7.4h)",
+        calls: "1,244 次", fails: "117 条失败记录", elapsed: "26,517s (7.4h)",
         what: "对 413 条原始输出做全量取证：硬格式错仅 6 次，主因是 59 次 Reviewer 打回与 43+43 次构造缺口跳过。"
       },
       {
@@ -953,7 +1119,7 @@ Variant 2 (agent_v2-1, 聚类取证+静态门禁) → 冲上阶段最高 68.7% (
         v1: 32.1, v2: 32.1, v3: 32.1, base: 32.1,
         v1Info: "同源基线 26/81 (32.1%)", v2Info: "同源基线 26/81 (32.1%)", v3Info: "同源基线 26/81 (32.1%)",
         baseInfo: "26 / 81 (32.1% · 10 阻塞)",
-        calls: "975 次", fails: "35 行", elapsed: "17,039s (4.7h)",
+        calls: "975 次", fails: "35 条失败记录", elapsed: "17,039s (4.7h)",
         what: "归因发现 128/138 失败源于影子工作区漏复制 .n2a 隐藏目录，83/225 次 Broker 调用重复；随后分出 3 路赛马。"
       },
       {
@@ -1081,7 +1247,12 @@ Variant 2 (agent_v2-1, 聚类取证+静态门禁) → 冲上阶段最高 68.7% (
     let curDataset = "race";   // 'race' | 'ab' | 'early'
     let curAbMetric = "rate";  // 'rate' | 'fpr' | 'calls'
     let curIdx = 10;           // default highlight v18 #1 (68.7%)
-    let showRawTable = true;
+    let showRawTable = false;
+
+    function syncTableToggleLabel() {
+      const btn = document.getElementById("btnToggleTable");
+      if (btn) btn.textContent = showRawTable ? "▲ 收起当前阶段实测明细表" : "▼ 展开当前阶段实测明细表";
+    }
 
     function stopAuto() {
       if (autoTimer) {
@@ -1199,7 +1370,7 @@ Variant 2 (agent_v2-1, 聚类取证+静态门禁) → 冲上阶段最高 68.7% (
         <div class="leg-item"><span class="leg-dot" style="background:#fbbf24"></span>基线 / 《灰烬之路》试跑</div>
       `;
 
-      const W = 740, H = 295, padL = 42, padR = 26, padT = 26, padB = 50;
+      const W = 780, H = 305, padL = 42, padR = 38, padT = 30, padB = 52;
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const xPos = i => padL + (i / (N - 1)) * plotW;
       const yPos = v => padT + (1 - v / 82) * plotH;
@@ -1230,10 +1401,13 @@ Variant 2 (agent_v2-1, 聚类取证+静态门禁) → 冲上阶段最高 68.7% (
         `;
       }).join("");
 
-      const dotsFor = (key, color, dy) => racePoints.map((p, i) => {
+      const dotsFor = (key, color, baseDy) => racePoints.map((p, i) => {
         if (p[key] === null) return "";
         const x = xPos(i), y = yPos(p[key]);
         const active = i === curIdx;
+        let dy = baseDy;
+        if (key === "v2" && p.v1 !== null && Math.abs(p.v1 - p.v2) < 9 && p.v2 < p.v1) dy = 16;
+        if (key === "v1" && p.v2 !== null && Math.abs(p.v1 - p.v2) < 9 && p.v1 < p.v2) dy = 16;
         const showTxt = active || (key === "v2" && p[key] === 68.7) || (key === "v1" && p[key] === 64.7) || (key === "v3" && p[key] === 34.8) || (key === "base" && (p[key] === 47.9 || p[key] === 32.1 || p[key] === 72.7));
         return `
           <circle cx="${x}" cy="${y}" r="${active ? 6 : 4}" fill="${color}" stroke="#080c14" stroke-width="1.5" style="pointer-events:none;" />
@@ -1249,12 +1423,12 @@ Variant 2 (agent_v2-1, 聚类取证+静态门禁) → 冲上阶段最高 68.7% (
       const finalBridgeD = `M ${xPos(12).toFixed(1)} ${yPos(racePoints[12].v1).toFixed(1)} L ${xPos(13).toFixed(1)} ${yPos(racePoints[13].base).toFixed(1)}`;
 
       document.getElementById("mainChart").innerHTML = `
-        <svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:620px;display:block;">
+        <svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:640px;display:block;">
           ${grids}
           ${colHighlight}
           <path d="${baseLineD}" fill="none" stroke="rgba(251,191,36,0.55)" stroke-width="2" stroke-dasharray="4 3" />
           <path d="${finalBridgeD}" fill="none" stroke="rgba(251,191,36,0.6)" stroke-width="2" stroke-dasharray="4 4" />
-          <text x="${((xPos(12) + xPos(13)) / 2 - 4).toFixed(1)}" y="${(yPos(55.2) + 14).toFixed(1)}" text-anchor="middle" fill="#fbbf24" font-size="8.5">调预算+换模型</text>
+          <text x="${(xPos(12.22)).toFixed(1)}" y="${(yPos(70.5)).toFixed(1)}" text-anchor="middle" fill="#fbbf24" font-size="9">放宽预算+换模型</text>
           <path d="${buildLine('v3')}" fill="none" stroke="#fb7185" stroke-width="2" stroke-dasharray="5 3" />
           <path d="${buildLine('v1')}" fill="none" stroke="#38bdf8" stroke-width="2.5" />
           <path d="${buildLine('v2')}" fill="none" stroke="#34d399" stroke-width="2.7" />
@@ -1570,6 +1744,7 @@ Variant 2 (agent_v2-1, 聚类取证+静态门禁) → 冲上阶段最高 68.7% (
     document.getElementById("btnToggleTable").addEventListener("click", () => {
       showRawTable = !showRawTable;
       document.getElementById("rawTableWrap").style.display = showRawTable ? "block" : "none";
+      syncTableToggleLabel();
     });
 
     // External link modal (supports ?notion=... query override)
@@ -1592,6 +1767,7 @@ Variant 2 (agent_v2-1, 聚类取证+静态门禁) → 冲上阶段最高 68.7% (
 
     renderSandbox();
     renderLab();
+    syncTableToggleLabel();
   </script>
 </body>
 </html>
