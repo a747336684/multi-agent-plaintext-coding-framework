@@ -4,7 +4,7 @@
 > An experimental multi-agent coding harness & control plane engineered for **pure-text / non-tool-calling OpenAI-compatible LLM endpoints**.
 
 - **在线交互概览**：[https://a747336684.github.io/multi-agent-plaintext-coding-framework/](https://a747336684.github.io/multi-agent-plaintext-coding-framework/)
-- **完整思考与实验复盘**：`[Notion 深度复盘页链接（待补充）]`
+- **完整思考与实验复盘**：[https://app.notion.com/p/Multi-Agent-Plaintext-Coding-Framework-Agent-Harness-42b6cc5288fa80d3803fc21605e49c7b](https://app.notion.com/p/Multi-Agent-Plaintext-Coding-Framework-Agent-Harness-42b6cc5288fa80d3803fc21605e49c7b)
 
 ---
 
